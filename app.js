@@ -178,7 +178,12 @@ function focusPlan(){
 }
 function refreshDay(){
  if(TODAY===iso(new Date()))return;
- TODAY=iso(new Date());if(![10,18,19].includes(state.page))focusPlan();if(!state.page)render();
+ TODAY=iso(new Date());
+ galleries=dailyGalleries(TODAY);
+ document.querySelectorAll("button[data-banner]").forEach(b=>{
+  b.innerHTML=bannerImage(galleries[Number(b.dataset.banner)].current);
+ });
+ if(![10,18,19].includes(state.page))focusPlan();if(!state.page)render();
 }
 let midnightTimer;
 function watchDate(){
@@ -191,7 +196,6 @@ function watchDate(){
 }
 document.addEventListener("visibilitychange",watchDate);
 window.addEventListener("pageshow",watchDate);
-watchDate();
 
 const bannerImages=[
  ["kalender","Abby auf einer sonnigen Wiese"],
@@ -216,7 +220,38 @@ const bannerImages=[
  ["motiv-18","Abby feiert mit Partyhut und bunten Luftballons"],
  ["motiv-19","Abby liegt mit gelbem Halstuch im trockenen Gras"]
 ];
-const galleries=[10,19].map(current=>({current,remaining:bannerImages.map((_,i)=>i).filter(i=>i!==current)}));
+const bannerDayKey="abby.bannerDay.v1";
+let bannerDayFallback;
+function dailyGalleries(day){
+ const ids=bannerImages.map((_,i)=>i);
+ const count=ids.length,offset=Math.floor(count/2);
+ let saved=bannerDayFallback;
+ try{saved=JSON.parse(localStorage.getItem(bannerDayKey))||bannerDayFallback}catch{}
+ const valid=Array.isArray(saved?.order)&&saved.order.length===count&&ids.every(i=>saved.order.includes(i))&&Number.isInteger(saved.pos)&&saved.pos>=0&&saved.pos<count;
+ let order=valid?saved.order:ids.slice();
+ let pos=valid?saved.pos:count;
+ if(!valid||saved.day!==day){
+  const previous=valid?[order[pos],order[(pos+offset)%count]]:[];
+  if(++pos>=count){
+   pos=0;
+   for(let i=count-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [order[i],order[j]]=[order[j],order[i]];
+   }
+   for(const i of [0,offset]){
+    if(previous.includes(order[i])){
+     const j=order.findIndex((v,k)=>k!==0&&k!==offset&&!previous.includes(v));
+     [order[i],order[j]]=[order[j],order[i]];
+    }
+   }
+  }
+  bannerDayFallback={day,pos,order};
+  try{localStorage.setItem(bannerDayKey,JSON.stringify(bannerDayFallback))}catch{}
+ }
+ return [order[pos],order[(pos+offset)%count]].map(current=>({current,remaining:ids.filter(i=>i!==current)}));
+}
+let galleries=dailyGalleries(TODAY);
+watchDate();
 function nextBanner(gallery){
  const {remaining,current}=gallery;
  if(!remaining.length){
@@ -280,7 +315,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 31 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 32 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
