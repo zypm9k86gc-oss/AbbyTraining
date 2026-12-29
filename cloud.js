@@ -30,6 +30,32 @@ function queue(){
  if(!q.days||typeof q.days!=='object')q.days={};
  return q;
 }
+function codeForm(){
+ return '<form id="profileCode" class="abby-cloud-form"><label>Einladungscode<input name="token" required autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Code vom ersten Gerät"></label><button class="primary-button">Code prüfen</button></form><p>Schon ein Konto? Melde dich zuerst an und löse den Code unter „Gemeinsame Bearbeitung“ ein.</p>'+menu(12,'Mit vorhandenem Konto anmelden');
+}
+async function redeem(f){
+ const token=f.elements.token.value.replace(/\s/g,'').toLowerCase();
+ if(!/^[a-f0-9]{64}$/.test(token))throw Error('Bitte den vollständigen Einladungscode einfügen.');
+ const check=f.id==='profileCode';
+ const body=check?{token,check}:{token,name:f.elements.displayName.value.trim(),password:f.elements.password.value};
+ const button=f.querySelector('button');button.disabled=true;
+ try{
+  const {data,error}=await client.functions.invoke('abby-profile',{body});
+  if(error||!data)throw Error('Der Profildienst ist nicht erreichbar. Bitte erneut versuchen.');
+  if(data.error)throw Error(data.error);
+  if(check){
+   if(!f.isConnected||user)return;
+   f.id='createProfile';
+   f.innerHTML='<input type="hidden" name="token" value="'+token+'"><label>Dein Name<input name="displayName" required maxlength="50" autocomplete="nickname"></label><label>Eigenes Passwort (mindestens 12 Zeichen)<input name="password" type="password" minlength="12" required autocomplete="new-password"></label><p>Du erhältst eine persönliche Profil-ID. Bewahre sie mit dem Passwort auf. Ohne E-Mail ist kein Zurücksetzlink möglich.</p><button class="primary-button">Profil erstellen und beitreten</button>';
+   f.elements.displayName.focus();return;
+  }
+  storeJSON('abby:last-profile',data.profile);
+  const r=await client.auth.setSession({access_token:data.access_token,refresh_token:data.refresh_token});
+  if(r.error)throw Error('Profil erstellt. Melde dich mit deiner Profil-ID und deinem Passwort an.');
+  await sessionChanged(r.data.session);
+  go(20);
+ }finally{button.disabled=false}
+}
 function show(){
   const c=config(),configured=configValid(c);
   let body='';
@@ -37,18 +63,20 @@ function show(){
   else if(!client)body='<h2>☁️ Cloud verbinden</h2><p>Die Verbindung ist noch nicht bereit. Offline kannst du weitertrainieren.</p><button class="secondary-button" id="cloudRetry" type="button">Erneut verbinden</button>';
   else if(!user){
     switch(state.page){
+    case 16:body=codeForm();break;
     case 11:
       body='<form class="abby-cloud-form" id="cloudEmail"><label>E-Mail-Adresse<input name="email" type="email" required autocomplete="email" placeholder="name@beispiel.de"></label><button type="submit" class="secondary-button">Anmeldelink senden</button></form>'+(mail?'<form class="abby-cloud-form" id="cloudCode"><label>Optional: Code aus der E-Mail<input name="code" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required autocomplete="one-time-code" placeholder="123456"></label><button type="submit" class="primary-button">Mit Code anmelden</button></form>':'');break;
     case 12:
-      body='<form class="abby-cloud-form" id="abbyPasswordLogin"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label><label>Passwort<input type="password" name="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Anmelden</button></form>'+menu(13)+menu(14,'Passwort vergessen?');break;
+      body='<form class="abby-cloud-form" id="abbyPasswordLogin"><label>E-Mail oder Profil-ID<input type="text" name="email" required autocapitalize="off" autocomplete="username" value="'+escapeText(loadJSON('abby:last-profile',''))+'"></label><label>Passwort<input type="password" name="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Anmelden</button></form>'+menu(13)+menu(14,'Passwort vergessen?');break;
     case 13:body='<form class="abby-cloud-form" id="abbyPasswordSignup"><label>E-Mail<input type="email" name="email" required></label><label>Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button class="secondary-button" type="submit">Konto erstellen</button></form>';break;
     case 14:body='<form class="abby-cloud-form" id="abbyPasswordReset"><label>E-Mail<input type="email" name="email" required></label><button class="secondary-button" type="submit">Zurücksetzlink senden</button></form>';break;
-    default:body='<button type="button" class="primary-button abby-passkey-main" id="cloudPasskeyLogin">Mit Face ID / Passkey anmelden</button>'+menu(12,'Mit E-Mail und Passwort anmelden')+menu(11,'Erste Anmeldung oder Zugang wiederherstellen');
+    default:body=menu(12,'Mit E-Mail und Passwort anmelden','Auch mit Profil-ID möglich')+menu(16,'Mit Einladungscode starten')+'<button type="button" class="primary-button abby-passkey-main"  id="cloudPasskeyLogin">Mit Face ID / Passkey anmelden</button>'+menu(11,'Erste Anmeldung oder Zugang wiederherstellen');
     }
   }
   else if(state.page===8||state.page===16)body='';
   else {
-    body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+escapeText(status())+'</span></div><p>Angemeldet: <strong>'+escapeText(user.email||'Benutzer')+'</strong></p>';
+    body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+escapeText(status())+'</span></div><p>Angemeldet: <strong>'+escapeText(profileId(user)||user.email||'Benutzer')+'</strong></p>';
+    if(state.page===7)body+=menu(8,'Gemeinsame Bearbeitung','Einladungen und Mitglieder');
     if(groupInfo?.role==='member')body+='<button class="secondary-button" id="mergePersonal">Frühere eigene Trainingstage ergänzen</button>';
     if(Object.values(loadJSON(KEY,{}).done||{}).some(Boolean))body+='<button class="secondary-button" id="cloudUpload">Lokal gespeicherte Trainings in Kalender übernehmen</button>';
     if(state.page===17){
@@ -56,7 +84,7 @@ function show(){
     }else if(state.page===15)body='<form class="abby-cloud-form" id="abbyPasswordChange"><label>Neues Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button type="submit" class="secondary-button">Passwort speichern</button></form>';
     else body+=menu(17)+menu(15,'Passwort festlegen oder ändern')+'<div class="abby-cloud-actions"><button class="secondary-button" type="button" id="cloudSync">Jetzt synchronisieren</button><button class="secondary-button" type="button" id="cloudLogout">Abmelden</button></div>';
   }
-  area.innerHTML=body+(notice&&![8,16].includes(state.page)?'<p class="abby-cloud-note" role="status">'+escapeText(notice)+'</p>':'');
+  area.innerHTML=body+(notice&&(!user||![8,16].includes(state.page))?'<p class="abby-cloud-note" role="status">'+escapeText(notice)+'</p>':'');
   window.abbyShared?.render?.();
 }
 let snapshot=null, scope='', error='', conflict='', generation=0;
@@ -139,8 +167,33 @@ function resume(minAge=10000){
  if(pending()||Date.now()-lastCheck>=minAge)return sync();
  if(!runTimer)schedule();
 }
+// Treat database notifications only as a signal. All reads and writes still
+// use the existing revision-aware sync and local queue.
+let channel=null,liveOwner='',liveTimer=null,dirty=false;
+function stopLive(){
+ clearTimeout(liveTimer);dirty=false;liveOwner='';
+ if(channel){const old=channel;channel=null;client?.removeChannel(old)}
+}
+function wake(){
+ dirty=true;
+ clearTimeout(liveTimer);
+ liveTimer=setTimeout(()=>{
+  if(!busy&&!document.hidden&&navigator.onLine&&user){dirty=false;sync()}
+ },300);
+}
+function watchGroup(){
+ const owner=groupInfo?.group_owner_id;
+ if(!owner||!client?.channel||document.hidden||!navigator.onLine){stopLive();return}
+ if(channel&&liveOwner===owner)return;
+ stopLive();liveOwner=owner;
+ const ch=channel=client.channel('abby-plan-'+owner);
+ for(const [table,column] of [['abby_training_days','user_id'],['abby_settings','user_id'],['abby_exercise_events','group_owner_id'],['abby_group_members','group_owner_id']]){
+  ch.on('postgres_changes',{event:'*',schema:'public',table,filter:column+'=eq.'+owner},()=>{if(channel===ch)wake()});
+ }
+ ch.subscribe(status=>{if(channel===ch&&status==='SUBSCRIBED')wake()});
+}
 function setGroup(info){
- groupInfo=info;groupOwner=info?.group_owner_id||user.id;
+ groupInfo=info;groupOwner=info?.group_owner_id||user.id;watchGroup();
  const next='abby16:'+user.id+':'+groupOwner;
  if(scope===next)return;
  lastCheck=0;scope=next;snapshot=loadJSON(scope,null);
@@ -201,10 +254,10 @@ async function sync(){
    if(token===generation){
      busy=false;failures=error?failures+1:0;
      if(!error)lastCheck=Date.now();
-     schedule();
+     schedule();if(dirty&&!error)wake();
      notice=error||conflict||'Stand aktualisiert · '+new Date().toLocaleTimeString('de-DE');
      if(changed&&state.page===4)window.abbyShared?.render();
-     if(!area.hidden&&(!area.contains(document.activeElement)||!document.activeElement.matches('input,textarea')))show();
+     if(!area.hidden&&(![8,16].includes(state.page)||changed)&&(!area.contains(document.activeElement)||!document.activeElement.matches('input,textarea')))show();
      updateLine();
    }
  }
@@ -249,7 +302,7 @@ window.abbyCloud={backups,syncState,
 async function sessionChanged(s){
  const next=s?.user||null;
  if(authUser===(next?.id||null)){if(!next){show();updateLine()}return}
- stopTimer();lastCheck=quiet=failures=0;generation++;busy=false;user=next;authUser=user?.id||null;
+ stopLive();stopTimer();lastCheck=quiet=failures=0;generation++;busy=false;user=next;authUser=user?.id||null;
  scope='';snapshot=groupInfo=groupOwner=null;notice=error=conflict='';passkeyEntries=[];passkeyListLoaded=false;
  if(infoDialog.open)infoDialog.close();
  if(state.page===19)go(0,false);
@@ -316,13 +369,17 @@ area.addEventListener('submit',async e=>{
  e.preventDefault();
  const f=e.target;
  try{
-   if(f.id==='cloudConfig'){
+   if(['profileCode','createProfile'].includes(f.id)&&!user){
+      try{await redeem(f)}catch(err){let out=f.querySelector('p[role=status]');if(!out){out=document.createElement('p');out.setAttribute('role','status');f.append(out)}out.textContent=err.message}
+   }else if(f.id==='cloudConfig'){
       const c={url:f.elements.url.value.trim(),key:f.elements.key.value.trim()};
       if(!configValid(c))throw Error('Ungültige URL oder Schlüssel. Nur Publishable-/Anon-Key eingeben.');
       storeJSON(CONFIG_KEY,{url:c.url,publishableKey:c.key});notice='Einstellungen gespeichert.';await connect();
    }else if(f.id==='abbyPasswordLogin'){
-      const r=await client.auth.signInWithPassword({email:f.elements.email.value.trim(),password:f.elements.password.value});
-      if(r.error)throw r.error;notice='Angemeldet. Der gemeinsame Trainingsstand wird geladen.';show();
+      const login=f.elements.email.value.trim();
+      const email=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(login)?login+'@profile.abby.invalid':login;
+      const r=await client.auth.signInWithPassword({email,password:f.elements.password.value});
+      if(r.error)throw r.error;await sessionChanged(r.data.session);if(state.page===7)go(8);
    }else if(f.id==='abbyPasswordSignup'){
       const r=await client.auth.signUp({email:f.elements.email.value.trim(),password:f.elements.password.value,options:{emailRedirectTo:location.origin+location.pathname}});
       if(r.error)throw r.error;notice=r.data.session?'Konto erstellt und angemeldet.':'Konto angelegt. Bitte bestätige deine E-Mail, bevor du dich anmeldest.';show();
@@ -373,11 +430,12 @@ area.addEventListener('click',async e=>{
   }
  }catch(err){notice='Fehler: '+(err.message||'Unbekannt');show()}
 });
-window.addEventListener('online',()=>{if(client)resume(0);else connect()});
-window.addEventListener('offline',()=>{stopTimer();updateLine()});
+window.addEventListener('online',()=>{if(client){watchGroup();resume(0)}else connect()});
+window.addEventListener('offline',()=>{stopLive();stopTimer();updateLine()});
 window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden){resume();return}
+ if(!document.hidden){watchGroup();resume();return}
+ stopLive();
  stopTimer();
  // Try to flush a just-tapped completion before suspension. The queue stays
  // durable until the server confirms the operation.

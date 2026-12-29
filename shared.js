@@ -48,22 +48,40 @@ function render(){
  if(!auth||!c||![8,16].includes(state.page))return;
  const section=document.createElement('section');section.id='abbySharedPanel';section.className='abby-shared-panel';
  const m=membership();
- let html='<h3>🐾 Gemeinsamer Abby-Trainingsplan</h3>';
- if(!m){
-   html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" required maxlength="50" placeholder="z. B. Alex" autocomplete="nickname"></label><button type="submit" class="primary-button">Trainingsgruppe erstellen und Einladungscode anzeigen</button></form>';
-   html+=menu(16,'Ich habe bereits einen Einladungscode');
-   if(state.page===16)html='<form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form>';
-
+ const nameInput=`<label>Dein Name im Trainingsplan<input name="displayName" required maxlength="50" autocomplete="nickname" value="${esc(m?.display_name||auth.user_metadata?.display_name||'')}" placeholder="z. B. Alex"></label>`;
+ const full=m&&(m.role==='member'||members.length>=2);
+ let html='<h3>Gemeinsamer Trainingsplan</h3>'+note();
+ if(m)html+='<p>Mitglieder · '+members.map(person=>esc(person.display_name)+(person.role==='owner'?' (Verwaltung)':'')).join(' · ')+'</p>';
+ if(full){
+  html+='<p>Ihr bearbeitet denselben Kalender. Eure Einträge werden mit Namen und Uhrzeit gespeichert.</p>';
+  invite='';
+ }else if(state.page===16){
+  html+=`<form id="abbyJoinInvite" class="abby-cloud-form">
+   <label>Einladungscode<input name="token" autocomplete="off" autocapitalize="off" spellcheck="false" required placeholder="Code einfügen"></label>
+   ${nameInput}<button type="submit" class="primary-button">Mit diesem Konto beitreten</button></form>`;
  }else{
-   html+='<div class="abby-shared-people"><strong>Mitglieder:</strong> '+(members.length?members.map(m=>esc(m.display_name)+(m.role==='owner'?' (Verwaltung)':'')).join(' · '):'Wird geladen …')+'</div>';
-   if(m.role==='owner'){
-     if(members.length<2)html+='<form id="abbyMakeInvite" class="abby-cloud-form"><button class="secondary-button" type="submit">Neuen Einladungscode erzeugen (48 Stunden gültig)</button></form>';
-     if(invite)html+='<div class="abby-shared-invite"><strong>Einladungscode</strong><code id="abbyInviteText">'+esc(invite)+'</code><button type="button" class="secondary-button" id="abbyCopyInvite">Code kopieren</button><small>Nur an die zweite Person weitergeben. Einmal verwendbar, nach 48 Stunden abgelaufen.</small></div>';
-   }
-   html+='<form id="abbyDisplayName" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" required maxlength="50" value="'+esc(m.display_name)+'"></label><button type="submit" class="secondary-button">Namen speichern</button></form>';
+  html+='<div id="abbyInbox" aria-live="polite"></div>'+menu(16,'Einladungscode einlösen')+
+   '<h3>Deinen Plan teilen</h3><p>Die zweite Person erhält Zugriff auf deinen Plan und die Historie. Eine neue Einladung ersetzt die vorige und gilt 48 Stunden.</p>'+
+   '<form id="abbyMakeInvite" class="abby-cloud-form">'+(m?'':nameInput)+
+   '<label>E-Mail des zweiten Kontos<input name="recipient" type="email" autocomplete="off" autocapitalize="off" placeholder="name@beispiel.de"></label>'+
+   '<button type="submit" class="primary-button">Konto in der App einladen</button>'+
+   '<p>Oder für ein neues Profil ohne E-Mail</p><button type="submit" formnovalidate value="code" class="secondary-button">Einladungscode erzeugen</button></form>';
+  if(invite)html+='<div class="abby-shared-invite"><strong>Einmalcode</strong><p><code id="abbyInviteText">'+esc(invite)+'</code></p><button type="button" class="secondary-button" id="abbyCopyInvite">Code kopieren</button></div>';
  }
- section.innerHTML=html+note();
+ if(m&&state.page===8)html+='<form id="abbyDisplayName" class="abby-cloud-form">'+nameInput+'<button type="submit" class="secondary-button">Namen speichern</button></form>';
+ section.innerHTML=html;
  area.append(section);
+ const box=section.querySelector('#abbyInbox');
+ if(box){
+  const load=async()=>{
+   const r=await c.rpc('abby_inbox');
+   if(!box.isConnected||user()?.id!==auth.id)return;
+   box.innerHTML=(r.error?'<p>Einladungen konnten nicht geladen werden.</p>':(r.data||[]).map(row=>
+    `<form class="abby-cloud-form abby-shared-invite" data-sender="${esc(row.sender)}"><strong>${esc(row.name)} lädt dich ein.</strong>${nameInput}<button class="primary-button">Einladung annehmen</button></form>`).join(''))+'<button type="button" class="secondary-button">Einladungen aktualisieren</button>';
+   box.lastElementChild.onclick=load;
+  };
+  load();
+ }
 }
 function onRender(){
  const slot=document.getElementById('abbyExerciseTracking');
@@ -80,19 +98,29 @@ async function onSessionChanged(){
  if(u.id!==lastUserId){members=[];events=[];invite='';message='';lastUserId=u.id;}
  try{await refresh()}catch(e){message='Trainingsgruppe: '+(e.message||'Verbindung fehlgeschlagen');render()}
 }
-async function createInvite(form){
+async function createInvite(form,code){
  const name=membership()?.display_name||form.elements.displayName?.value.trim();
- if(!name)throw Error("Bitte gib zuerst deinen Namen ein.");
- const r=await client().rpc('abby_issue_invite',{p_display_name:name});
+ if(!name)throw Error('Bitte gib zuerst deinen Namen ein.');
+ const email=form.elements.recipient.value.trim();
+ if(!code&&!email)throw Error('Bitte gib die bestätigte E-Mail des zweiten Kontos ein.');
+ const r=code?await client().rpc('abby_issue_invite',{p_display_name:name}):await client().rpc('abby_invite_account',{p_email:email,p_name:name});
  if(r.error)throw r.error;
- invite=r.data;message='Der Code ist bereit. Öffne AbbyTraining auf dem zweiten Handy und melde dich mit dem zweiten Konto an.';
+ invite=code?r.data:'';
+ message=code?'Code nur an die zweite Person weitergeben. Sie wählt „Mit Einladungscode starten“.':'Wenn die Adresse zu einem bestätigten Konto gehört, erscheint die Einladung unter „Gemeinsame Bearbeitung“. Es wird keine E-Mail versendet.';
  await cloud().refreshGroup();await refresh();
 }
 async function joinInvite(form){
- const name=form.elements.displayName.value.trim(),token=form.elements.token.value.trim().toLowerCase();
- const r=await client().rpc('abby_accept_invite',{p_token:token,p_display_name:name});
+ const name=form.elements.displayName.value.trim(),sender=form.dataset.sender;
+ const token=form.elements.token?.value.replace(/\s/g,'').toLowerCase();
+ if(!name)throw Error('Bitte gib deinen Namen ein.');
+ if(!sender&&!/^[a-f0-9]{64}$/.test(token))throw Error('Bitte den vollständigen Einladungscode einfügen.');
+ if(cloud().syncState()!=='synced')throw Error('Bitte zuerst die eigenen Trainings synchronisieren.');
+ const id=user().id;
+ if(!await askInline('Zum eingeladenen Trainingsplan wechseln? Dein bisheriger Plan bleibt separat gespeichert. Offene eigene Einladungen verfallen.'))return;
+ if(user()?.id!==id||cloud().syncState()!=='synced')throw Error('Bitte erneut anmelden und synchronisieren.');
+ const r=sender?await client().rpc('abby_join_account',{p_sender:sender,p_name:name}):await client().rpc('abby_accept_invite',{p_token:token,p_display_name:name});
  if(r.error)throw r.error;
- invite='';message='Erfolgreich verbunden! Beide Konten sehen nun denselben Kalender.';
+ invite='';message='Verbunden. Ihr seht jetzt denselben Kalender.';
  await cloud().refreshGroup();if(state.page===16)go(8);await refresh();
 }
 async function rename(form){
@@ -109,12 +137,12 @@ async function record(id){
 }
 area.addEventListener('submit',async e=>{
  const form=e.target;
- if(!['abbyMakeInvite','abbyJoinInvite','abbyDisplayName'].includes(form.id))return;
+ if(!form.dataset.sender&&!['abbyMakeInvite','abbyJoinInvite','abbyDisplayName'].includes(form.id))return;
  e.preventDefault();
  if(pending)return;pending=true;
  try{
-   if(form.id==='abbyMakeInvite')await createInvite(form);
-   if(form.id==='abbyJoinInvite')await joinInvite(form);
+   if(form.id==='abbyMakeInvite')await createInvite(form,e.submitter?.value==='code');
+   if(form.id==='abbyJoinInvite'||form.dataset.sender)await joinInvite(form);
    if(form.id==='abbyDisplayName')await rename(form);
  }catch(err){message='Fehler: '+(err.message||'Vorgang fehlgeschlagen');render()}
  finally{pending=false}

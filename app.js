@@ -223,7 +223,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 27 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 28 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -308,7 +308,7 @@ const pages=[
  ["Kalender"],["Deine Vorbereitung",2],["Übungen"],null,
  ["Historie"],["Einstellungen"],["Trainingserinnerungen",5],["Anmeldung & Cloud",21],
  ["Gemeinsame Bearbeitung",21],["Datensicherung",5],["Training",0],
- ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
+ ["Zugang wiederherstellen",7],["E-Mail oder Profil-ID",7],["Konto erstellen",12],
  ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
  ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Mein Profil",5],["Anmeldung & Trainingsdaten",5],["Push-Einstellungen",5]
 ];
@@ -320,8 +320,8 @@ const helpText={
  21:["Unter „Anmeldung & Cloud“ verwaltest du dein Konto. Unter „Gemeinsame Bearbeitung“ legst du das Startdatum fest oder teilst den Trainingsplan."],
  22:["Öffne AbbyTraining auf dem iPhone vom Home-Bildschirm und erlaube Mitteilungen. Die Aktivierung gilt für dieses Gerät. Die Testmitteilung prüft die Anzeige auf diesem Gerät.","Unter „Trainingserinnerungen“ wählst du die Zeiten. Beim Deaktivieren bleiben sie gespeichert."],
  6:["Erinnerungen folgen den offenen Trainingsterminen, auch nach einer Verschiebung. Alle Uhrzeiten beziehen sich auf Berlin.","Wähle bis zu zwei Zeiten und aktiviere Mitteilungen unter „Push-Einstellungen“.","Zum Abschalten entferne beide Häkchen und speichere erneut."],
- 7:["Melde dich mit einem vorhandenen Passkey oder mit E-Mail und Passwort an. Für die erste Anmeldung oder die Wiederherstellung kannst du einen E-Mail-Link anfordern.","Ohne Anmeldung bleiben die Daten auf diesem Gerät. Mit Anmeldung wird dein Trainingsstand synchronisiert."],
- 8:["Dein Name erscheint im Profil, in der Mitgliederliste und im Trainingsprotokoll. Die zweite Person gibt beim Beitritt ihren eigenen Namen ein.","Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Eine Person erstellt die Trainingsgruppe und gibt den Einladungscode an die zweite weiter. Diese wählt „Ich habe bereits einen Einladungscode“.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
+ 7:["Für zwei vorhandene Konten öffnest du „Gemeinsame Bearbeitung“ und lädst das zweite Konto ein. Wer kein Konto hat, kann mit einem Einladungscode ein Profil erstellen.","Melde dich mit einem vorhandenen Passkey oder mit E-Mail und Passwort an. Für die erste Anmeldung oder die Wiederherstellung kannst du einen E-Mail-Link anfordern.","Ohne Anmeldung bleiben die Daten auf diesem Gerät. Mit Anmeldung wird dein Trainingsstand synchronisiert."],
+ 8:["Dein Name erscheint im Profil, in der Mitgliederliste und im Trainingsprotokoll. Die zweite Person gibt beim Beitritt ihren eigenen Namen ein.","Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Lade die bestätigte E-Mail des zweiten Kontos ein. Die zweite Person nimmt unter „Gemeinsame Bearbeitung“ an. Alternativ kannst du einen Einmalcode weitergeben.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
  9:["Alle 15 Minuten sichert die Cloud geänderte Trainingspläne. Die letzten 30 unterschiedlichen Stände bleiben pro Plan verfügbar. Bei einem gemeinsamen Kalender können beide Personen sie abrufen.","Offline erfasste Änderungen werden nach dem nächsten erfolgreichen Abgleich berücksichtigt. Trainings aus der Zeit vor der Anmeldung kannst du unter Einstellungen → Anmeldung & Trainingsdaten → Anmeldung & Cloud in den Kalender übernehmen.","Wähle einen Stand aus, lade ihn herunter und öffne die Datei über „Sicherung laden“.","„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung Startdatum, Terminänderungen und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
  10:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Markiere die Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der jeweiligen Anleitung zusätzlich protokollieren.","An einem Ruhetag ist ein entspannter Spaziergang ausreichend."],
  11:["Öffne den Anmeldelink in deiner E-Mail oder gib den zugesandten Code ein. Danach kannst du Face ID einrichten."],
@@ -329,9 +329,12 @@ const helpText={
  13:["Verwende deine eigene E-Mail-Adresse und bestätige sie, wenn du dazu aufgefordert wirst."],
  14:["Über den Link in der E-Mail kannst du ein neues Passwort festlegen."],
  15:["Das neue Passwort gilt für dein angemeldetes Konto. Verwende mindestens zwölf Zeichen."],
- 16:["Gib deinen Namen für Profil und Trainingsprotokoll und den Code der anderen Person ein. Der Code gilt 48 Stunden und kann nur einmal verwendet werden."],
+ 16:["Mit einem bestehenden Konto trittst du dem Plan unter deinem Namen bei. Ohne Konto legst du nach der Codeprüfung ein Profil mit Passwort an. Der Code gilt 48 Stunden und kann nur einmal verwendet werden."],
  17:["Mit einem Passkey kannst du dich beispielsweise per Face ID anmelden. Hinterlege nach Möglichkeit einen zweiten Passkey. Die Anmeldung per E-Mail bleibt verfügbar."]
 };
+function profileId(user){
+ return user?.email?.endsWith('@profile.abby.invalid')?user.email.split('@')[0]:'';
+}
 function identity(){
  const cloud=window.abbyCloud,user=cloud?.getUser();
  const member=cloud?.data()?.members?.find(m=>m.member_id===user?.id)||cloud?.getGroupInfo?.();
@@ -456,7 +459,7 @@ function profileContent(){
  }).filter(Boolean).sort((a,b)=>b.stamp-a.stamp);
  const when=r=>r.time?new Date(r.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):asDate(r.date).toLocaleDateString('de-DE',{dateStyle:'medium'});
  const field=(k,v)=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>';
- return '<dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
+ return '<dl class="profile-data">'+field("Name",name)+(profileId(user)?field("Profil-ID · Für die nächste Anmeldung aufbewahren",profileId(user)):field("E-Mail",user?.email||"Nicht angemeldet"))+
  field("Letztes Training",rows.length?when(rows[0]):"Noch kein Training")+
  field("Durchgeführte Trainings",rows.length)+'</dl>'+
  (rows.length?'<details><summary>Trainingstage anzeigen</summary><ul>'+rows.map(r=>'<li>'+esc(when(r))+'</li>').join("")+'</ul></details>':'')+
@@ -561,7 +564,7 @@ function content(p){
  case 21:return heading+'<div class="card menu">'+menu(7)+menu(8)+'</div>'+legend();
  case 22:return heading+(window.pushForm?.()||"");
  case 6:return heading+(window.reminderForm?.()||"");
- case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
+ case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden")+menu(16,"Mit Einladungscode starten"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
  case 9:return heading+renderAccountTools()+legend();
  case 20:return photoPage();
@@ -613,6 +616,8 @@ if(window.history){
 }
 function parentPage(){
  const from=window.history?.state?.from;
+ if(state.page===16&&from===7)return 7;
+ if(state.page===8&&from===7)return 7;
  if([18,19,20].includes(state.page)&&from!==undefined)return from;
  if((state.page===10&&from===4)||(state.page===7&&[0,8,9,18].includes(from)))return from;
  return pages[state.page][1];
@@ -633,7 +638,7 @@ function render(){
  if(panel.parentNode===main)main.before(panel);
  const back=parent===undefined?"":subnav(pages[parent][0],'data-go="'+parent+'"');
  main.innerHTML=back+content(p);
- panel.hidden=![7,8,11,12,13,14,15,16,17].includes(p)||([8,16].includes(p)&&!window.abbyCloud?.getUser());
+ panel.hidden=![7,8,11,12,13,14,15,16,17].includes(p)||(p===8&&!window.abbyCloud?.getUser());
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
  if(p===5)updateSyncIcon();
