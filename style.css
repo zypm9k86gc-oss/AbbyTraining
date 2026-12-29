@@ -257,3 +257,4 @@ html,body{overflow-x:clip}
  .menu-row:has(.menu-icon){gap:7px}
  .menu-row .row-status{font-size:0;gap:0}
 }
+@supports not (aspect-ratio:1/1){.artwork::before{content:"";display:block;padding-top:var(--ratio)}}

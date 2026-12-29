@@ -221,7 +221,7 @@ function artwork(ex){
  const [w,h]=artworkSizes[ex.id-1];
  const [left,top,right,bottom,frame]=artworkBounds[ex.id-1];
  const width=w-left-right,height=h-top-bottom;
- const style=`aspect-ratio:${width}/${height};--frame:${frame};--w:${100*w/width}%;--x:${-100*left/width}%;--y:${-100*top/height}%`;
+ const style=`aspect-ratio:${width}/${height};--ratio:${100*height/width}%;--frame:${frame};--w:${100*w/width}%;--x:${-100*left/width}%;--y:${-100*top/height}%`;
  return `<div class="artwork" style="${style}">${illustration(ex)}</div>`;
 }
 function renderCalendar(){
