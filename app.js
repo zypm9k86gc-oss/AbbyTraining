@@ -208,6 +208,22 @@ function illustration(ex){
  const version=[2,11].includes(ex.id)?"?v=24":"";
  return `<img class="exercise-drawing" width="${width}" height="${height}" loading="eager" src="./assets/uebung-${file}.webp${version}" alt="Abbys Trainingsbild zur Übung ${ex.id}: ${esc(ex.title)}">`;
 }
+// Visible card bounds in source pixels: left, top, right, bottom, frame.
+const artworkBounds=[
+ [22,14,21,19,'#cff6d8'],[51,20,12,21,'#c1e2fa'],
+ [17,14,12,14,'#f9dfab'],[17,1,1,20,'#dfd2f6'],
+ [28,4,0,19,'#f8cfd8'],[12,12,11,11,'#ffecab'],
+ [10,15,9,7,'#f5dfb6'],[3,15,14,7,'#bee9f8'],
+ [17,8,3,30,'#ffdbc5'],[9,8,11,30,'#c6e7fa'],
+ [5,10,20,33,'#eadcfc']
+];
+function artwork(ex){
+ const [w,h]=artworkSizes[ex.id-1];
+ const [left,top,right,bottom,frame]=artworkBounds[ex.id-1];
+ const width=w-left-right,height=h-top-bottom;
+ const style=`aspect-ratio:${width}/${height};--frame:${frame};--w:${100*w/width}%;--x:${-100*left/width}%;--y:${-100*top/height}%`;
+ return `<div class="artwork" style="${style}">${illustration(ex)}</div>`;
+}
 function renderCalendar(){
  const next=upcoming();
  const part=state.month.split("-").map(Number),first=new Date(part[0],part[1]-1,1,12);
@@ -223,7 +239,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 28 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 29 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -252,7 +268,7 @@ function exerciseTitle(id){
 function renderExercise(n){
  const e=EXERCISES[n-1];
  return '<p class="eyebrow">Übung '+n+' von '+EXERCISES.length+'</p><h1 class="page-title">'+esc(e.title)+'</h1><div class="badge-row"><span class="chip '+(e.level==="Fortgeschritten"?"orange":"")+'">'+esc(e.level)+'</span><span class="chip blue">'+esc(e.equipment)+'</span></div>'+
- '<figure class="card ex-hero"><div class="artwork art-'+e.id+'">'+illustration(e)+'</div><figcaption class="warning"><strong>Worauf du achten solltest</strong>'+esc(e.tip)+'</figcaption></figure>'+
+ '<figure class="card ex-hero">'+artwork(e)+'<figcaption class="warning"><strong>Worauf du achten solltest</strong>'+esc(e.tip)+'</figcaption></figure>'+
  '<div class="goal-card"><span class="goal-label">Ziel der Übung</span>'+esc(e.goal)+'</div>'+
  '<div class="card info-card"><h2>Schritt für Schritt</h2><ol class="steps">'+e.steps.map((s,i)=>'<li class="step"><span class="step-num">'+(i+1)+'</span><p>'+esc(s)+'</p></li>').join("")+'</ol></div>'+
  '<div class="card how-many"><span class="emoji">⏱</span><div><strong>Wiederholung</strong><p>'+esc(e.dose)+'</p></div></div>'+
@@ -482,10 +498,10 @@ function showNote(message){
  infoDialog.showModal();
 }
 let cancelQuestion;
-function askInline(message){
+function askInline(message,importing=false){
  cancelQuestion?.();
  const box=document.createElement('section');
- box.className='card question';
+ box.className=importing?'card question importing':'card question';
  box.innerHTML='<p></p><div class="plan-actions"><button>Abbrechen</button><button>Bestätigen</button></div>';
  box.querySelector('p').textContent=message;
  main.prepend(box);
@@ -544,13 +560,29 @@ function updateSyncIcon(){
   if(el.dataset.state!==kind){el.dataset.state=kind;el.innerHTML=badge(kind)}
  }
 }
-function reminderIcon(id){
- if(id!==6&&id!==22)return "";
- const shape=id===6?'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4M12 3V2"/>':'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/><circle cx="18" cy="5" r="4" fill="#ec424d"/>';
- return `<svg class="remind-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
+const menuIcons={
+ 1:['#42c58b','#16825d','<rect x="5" y="4" width="14" height="17" rx="3"/><path d="M9 4V2h6v2M8 12l3 3 5-6"/>'],
+ 6:['#ff6570','#dc2142','<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4M12 3V2"/>'],
+ 7:['#62ccff','#0877ed','<path d="M7 18a5 5 0 0 1-1-10 6 6 0 0 1 11.6 1A4.5 4.5 0 0 1 18 18Z" fill="white"/>'],
+ 8:['#58d3a6','#078767','<circle cx="9" cy="8" r="3.3"/><path d="M2 19c0-7.5 14-7.5 14 0M16 5a3 3 0 0 1 0 6M17 14q5 1 5 5"/>'],
+ 9:['#58cbff','#1175de','<path d="M3 10a9 9 0 1 1 2 8M3 5v5h5M12 17V8m-3 3 3-3 3 3"/>'],
+ 11:['#ffa948','#ec661d','<path d="M4 10a8 8 0 1 1 2 7M4 5v5h5M12 8v4l3 2"/>'],
+ 12:['#6fb9ff','#2b64df','<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'],
+ 13:['#62d68f','#1a994d','<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-8 14-8 14 0M18 7v7m-3.5-3.5h7"/>'],
+ 14:['#ffbe4d','#ed7414','<path d="M7 8a5 5 0 1 1 7 4.5c-1.6.7-2 1-2 3M12 20v.1"/>'],
+ 15:['#9ca8b6','#546276','<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>'],
+ 16:['#b68bff','#7647da','<path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4ZM14 8v1m0 3v1m0 3v.1"/>'],
+ 17:['#56caff','#196bda','<path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3M8 9v1m8-1v1m-4-1v4h-1m-3 2q4 4 8 0"/>'],
+ 20:['#9baffc','#5366dc','<circle cx="12" cy="8" r="4" fill="white"/><path d="M4 20a8 6.5 0 0 1 16 0Z" fill="white"/>'],
+ 21:['#4dcbb6','#087d75','<path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5Z"/><path d="m8 11 3 3 5-5"/>'],
+ 22:['#59c4ff','#086ada','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/><circle cx="18" cy="5" r="4" fill="#ec424d"/>']
+};
+function menuIcon(id){
+ const [top,bottom,shape]=menuIcons[id];
+ return `<svg class="menu-icon" style="background:linear-gradient(${top},${bottom})" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
 }
 function menu(id,title=pages[id][0],subtitle=""){
- return `<button type="button" class="menu-row" data-go="${id}">${reminderIcon(id)}<span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span>${[9,21].includes(id)?'<span class="row-status">Status <span class="sync-current">'+badge(syncKind())+'</span></span>':''}<b aria-hidden="true">›</b></button>`;
+ return `<button type="button" class="menu-row" data-go="${id}">${menuIcon(id)}<span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span>${[9,21].includes(id)?'<span class="row-status">Status <span class="sync-current">'+badge(syncKind())+'</span></span>':''}<b aria-hidden="true">›</b></button>`;
 }
 function content(p){
  const signed=!!window.abbyCloud?.getUser();
@@ -703,7 +735,7 @@ importInput.addEventListener("change",async e=>{
   if(f.size>5000000)throw Error("too large");
   const p=JSON.parse(await f.text());
   if(p.version!==1||!valid(p.start)||!p.done||typeof p.done!=="object"||Array.isArray(p.done))throw Error("format");
-  if(!await askInline("Startdatum, Terminänderungen und Kalenderhäkchen ersetzen? Personenprotokolle bleiben unverändert."))return;
+  if(!await askInline("Startdatum, Terminänderungen und Kalenderhäkchen ersetzen? Personenprotokolle bleiben unverändert.",true))return;
   state.start=monday(p.start);state.schedule=cleanSchedule(p.schedule);state.selected=valid(p.selected)?p.selected:state.start;state.month=state.selected.slice(0,7);state.done=Object.fromEntries(Object.entries(p.done).filter(([d,v])=>valid(d)&&v===true));save(true);render();showNote("Sicherung eingelesen");
  }catch(err){showNote("Die Sicherung konnte nicht gelesen werden.")}finally{e.target.value=""}
 });

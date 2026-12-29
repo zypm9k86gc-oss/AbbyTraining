@@ -414,7 +414,7 @@ area.addEventListener('click',async e=>{
     await window.disableAbbyPush?.();
     const r=await client.auth.signOut({scope:'local'});if(r.error)throw r.error;await sessionChanged(null)
   }
-  if(b.id==='mergePersonal'&&snapshot&&await askInline('Fehlende Häkchen aus deinem eigenen Plan in der Gruppe teilen? Der gemeinsame Starttermin bleibt erhalten.')){
+  if(b.id==='mergePersonal'&&snapshot&&await askInline('Fehlende Häkchen aus deinem eigenen Plan in der Gruppe teilen? Der gemeinsame Starttermin bleibt erhalten.',true)){
     const token=generation;
     const r=await client.from('abby_training_days').select('training_date').eq('user_id',user.id).eq('completed',true);
     if(token!==generation)return;
@@ -424,7 +424,7 @@ area.addEventListener('click',async e=>{
   }
   if(b.id==='cloudUpload'){
     if(!snapshot)throw Error('Bitte zuerst synchronisieren.');
-    if(!await askInline('Fehlende lokal gespeicherte Trainings in diesen Kalender übernehmen? Bereits eingetragene Trainings bleiben erhalten.'))return;
+    if(!await askInline('Fehlende lokal gespeicherte Trainings in diesen Kalender übernehmen? Bereits eingetragene Trainings bleiben erhalten.',true))return;
     for(const [d,v] of Object.entries(loadJSON(KEY,{}).done||{}))if(valid(d)&&v&&!state.done[d])state.done[d]=true;
     localChanged(true);await sync();
   }
