@@ -66,20 +66,21 @@ function write(key,value){
  catch{throw Error('Speicher voll. Bitte Speicherplatz freigeben.')}
 }
 function status(){
- if(!user)return 'Nur auf diesem Gerät · Anmelden';
+ const kind=syncState(),label=syncLabels[kind][1];
+ if(!user)return label+' · Anmelden';
+ if(conflict)return label+' · Konflikt prüfen';
  const n=scope?Object.keys(readQueue()).length:0;
- if(error||!navigator.onLine)return 'Offline / Sync prüfen · '+n+' offen';
- if(conflict)return 'Änderungskonflikt · Details im Konto';
- return n?n+' Änderungen ausstehend':busy||!snapshot?'Abgleich läuft …':'✓ Synchronisiert';
+ return (kind==='synced'?'✓ ':'')+label+(!navigator.onLine?' · Offline':error?' · Verbindung prüfen':'')+(n?' · '+n+' offen':'');
 }
 function syncState(){
  if(!user||conflict)return 'failed';
  if(!navigator.onLine)return pending()?'pending':'failed';
  if(error&&!busy)return 'failed';
- return pending()||!snapshot||error?'pending':'synced';
+ return pending()||!snapshot||!lastCheck||error?'pending':'synced';
 }
 function updateLine(){
  updateSyncIcon();
+ const chip=document.querySelector('.abby-cloud-state');if(chip)chip.textContent=status();
  const line=document.querySelector('#syncLine');if(line){const next=status();if(line.textContent!==next)line.textContent=next}
 }
 function view(){
@@ -142,7 +143,7 @@ function setGroup(info){
  groupInfo=info;groupOwner=info?.group_owner_id||user.id;
  const next='abby16:'+user.id+':'+groupOwner;
  if(scope===next)return;
- scope=next;snapshot=loadJSON(scope,null);
+ lastCheck=0;scope=next;snapshot=loadJSON(scope,null);
  state.start=snapshot?.plan.start_date||monday(TODAY);
  const legacy=queue();
  if(!localStorage.getItem(scope+':changes')){
@@ -150,14 +151,14 @@ function setGroup(info){
    if(valid(legacy.start))enqueue('start',legacy.start);
    for(const [d,v] of Object.entries(legacy.days))if(valid(d))enqueue(d,!!v,{time:'-infinity'});
  }
- view();if(![10,18,19].includes(state.page))focusPlan();render();
+ view();if(![10,18,19].includes(state.page))focusPlan();if(state.page===20)refreshProfile();else render();
 }
 async function sync(){
  if(!user||!client||busy)return;
  const token=generation;
  stopTimer();busy=true;
  let changed=false;
- if(!snapshot||pending())updateLine();
+ if(!snapshot||pending()||error||!lastCheck)updateLine();
  try{
    if(!navigator.onLine)throw Error('Offline');
    const probe=await client.rpc('abby_probe');

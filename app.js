@@ -213,7 +213,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 25 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 26 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -229,7 +229,7 @@ function dayCard(showDate){
  return '<div class="card day-card">'+card+'</div>';
 }
 function renderIntro(){
- return '<p class="eyebrow">Einleitung · Deine Vorbereitung</p><h1 class="page-title">Gut vorbereitet.<br>Sanft trainieren.</h1><p class="subline">Qualität und Freude sind bei einem zwölfjährigen Hund wichtiger als viele Wiederholungen.</p>'+
+ return '<h1 class="page-title">Deine Vorbereitung</h1><p class="prep-subtitle">Gut vorbereitet. Sanft trainieren.</p>'+
  '<div class="intro-banner"><div class="intro-copy"><strong>Fit bleiben.<br>Mit Freude.</strong><p>Sanftes Training mit unserem vierbeinigen Liebling.</p></div><img src="./assets/abby-portrait.webp" alt="Abby"></div>'+
  '<section class="card info-card"><h2>Das brauchst du</h2><ul class="checklist"><li>Kleine Leckerli</li><li>Rutschfeste Yogamatte</li><li>Niedrige stabile Erhöhung</li><li>Cavaletti-Stange (sehr niedrig beginnen)</li><li>Später optional ein flaches Balancekissen</li></ul></section>'+
  '<section class="card info-card"><h2>Ablauf je Training</h2><ul class="checklist"><li>5–10 Minuten entspannt aufwärmen</li><li>2–3 der angegebenen Übungen machen</li><li>Wenige saubere Wiederholungen und Pausen</li><li>Langsam auslaufen lassen</li><li>Mindestens einen Ruhetag zwischen Krafttagen</li></ul></section>'+
@@ -242,7 +242,7 @@ function exerciseTitle(id){
 function renderExercise(n){
  const e=EXERCISES[n-1];
  return '<p class="eyebrow">Übung '+n+' von '+EXERCISES.length+'</p><h1 class="page-title">'+esc(e.title)+'</h1><div class="badge-row"><span class="chip '+(e.level==="Fortgeschritten"?"orange":"")+'">'+esc(e.level)+'</span><span class="chip blue">'+esc(e.equipment)+'</span></div>'+
- '<figure class="card ex-hero">'+illustration(e)+'<figcaption class="warning"><strong>Worauf du achten solltest</strong>'+esc(e.tip)+'</figcaption></figure>'+
+ '<figure class="card ex-hero"><div class="artwork art-'+e.id+'">'+illustration(e)+'</div><figcaption class="warning"><strong>Worauf du achten solltest</strong>'+esc(e.tip)+'</figcaption></figure>'+
  '<div class="goal-card"><span class="goal-label">Ziel der Übung</span>'+esc(e.goal)+'</div>'+
  '<div class="card info-card"><h2>Schritt für Schritt</h2><ol class="steps">'+e.steps.map((s,i)=>'<li class="step"><span class="step-num">'+(i+1)+'</span><p>'+esc(s)+'</p></li>').join("")+'</ol></div>'+
  '<div class="card how-many"><span class="emoji">⏱</span><div><strong>Wiederholung</strong><p>'+esc(e.dose)+'</p></div></div>'+
@@ -295,12 +295,12 @@ async function cloudBackup(action){
  finally{save.disabled=false;if(download)download.disabled=false;if(choice)choice.disabled=false}
 }
 const pages=[
- ["Kalender"],["Vorbereitung & Sicherheit",2],["Übungen"],null,
- ["Historie"],["Einstellungen"],["Erinnerung",5],["Anmeldung & Cloud",21],
+ ["Kalender"],["Deine Vorbereitung",2],["Übungen"],null,
+ ["Historie"],["Einstellungen"],["Trainingserinnerungen",5],["Anmeldung & Cloud",21],
  ["Gemeinsame Bearbeitung",21],["Datensicherung",5],["Training",0],
  ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
  ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
- ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Mein Profil",5],["Anmeldung & Trainingsdaten",5]
+ ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Mein Profil",5],["Anmeldung & Trainingsdaten",5],["Push-Einstellungen",5]
 ];
 const helpText={
  2:["Tippe auf eine Übung, um die Anleitung und die Wiederholungen zu öffnen. Mit dem Pfeil kommst du zur Liste zurück.","Mit „Nächster Impuls“ blätterst du durch die Anregungen für euer Training."],
@@ -308,9 +308,10 @@ const helpText={
  4:["Hier siehst du abgeschlossene Einheiten und einzeln protokollierte Übungen. Tippe auf einen Trainingstag, um seine Übungen zu öffnen.","Bei einem gemeinsamen Plan siehst du auch, wer wann trainiert hat. Bei importierten Häkchen kann die Uhrzeit fehlen."],
  5:["Unter „Anmeldung & Trainingsdaten“ kannst du dich per Passkey, E-Mail-Link oder Passwort anmelden. Ohne Anmeldung bleiben die Daten auf diesem Gerät.","Mit einem Konto synchronisiert AbbyTraining deine Einträge über Supabase. Unter „Gemeinsame Bearbeitung“ kannst du eine zweite Person einladen oder einen Code einlösen."],
  21:["Unter „Anmeldung & Cloud“ verwaltest du dein Konto. Unter „Gemeinsame Bearbeitung“ legst du das Startdatum fest oder teilst den Trainingsplan."],
- 6:["Erinnerungen folgen den offenen Trainingsterminen, auch nach einer Verschiebung. Alle Uhrzeiten beziehen sich auf Berlin.","Melde dich an und öffne die App auf dem iPhone vom Home-Bildschirm. Wähle bis zu zwei Zeiten, speichere sie und erlaube Mitteilungen.","Zum Abschalten entferne beide Häkchen und speichere erneut."],
+ 22:["Öffne AbbyTraining auf dem iPhone vom Home-Bildschirm und erlaube Mitteilungen. Die Aktivierung gilt für dieses Gerät. Die Testmitteilung prüft die Anzeige auf diesem Gerät.","Unter „Trainingserinnerungen“ wählst du die Zeiten. Beim Deaktivieren bleiben sie gespeichert."],
+ 6:["Erinnerungen folgen den offenen Trainingsterminen, auch nach einer Verschiebung. Alle Uhrzeiten beziehen sich auf Berlin.","Wähle bis zu zwei Zeiten und aktiviere Mitteilungen unter „Push-Einstellungen“.","Zum Abschalten entferne beide Häkchen und speichere erneut."],
  7:["Melde dich mit einem vorhandenen Passkey oder mit E-Mail und Passwort an. Für die erste Anmeldung oder die Wiederherstellung kannst du einen E-Mail-Link anfordern.","Ohne Anmeldung bleiben die Daten auf diesem Gerät. Mit Anmeldung wird dein Trainingsstand synchronisiert."],
- 8:["Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Eine Person erstellt die Trainingsgruppe und gibt den Einladungscode an die zweite weiter. Diese wählt „Ich habe bereits einen Einladungscode“.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
+ 8:["Dein Name erscheint im Profil, in der Mitgliederliste und im Trainingsprotokoll. Die zweite Person gibt beim Beitritt ihren eigenen Namen ein.","Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Eine Person erstellt die Trainingsgruppe und gibt den Einladungscode an die zweite weiter. Diese wählt „Ich habe bereits einen Einladungscode“.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
  9:["Alle 15 Minuten sichert die Cloud geänderte Trainingspläne. Die letzten 30 unterschiedlichen Stände bleiben pro Plan verfügbar. Bei einem gemeinsamen Kalender können beide Personen sie abrufen.","Offline erfasste Änderungen werden nach dem nächsten erfolgreichen Abgleich berücksichtigt. Trainings aus der Zeit vor der Anmeldung kannst du unter Einstellungen → Anmeldung & Trainingsdaten → Anmeldung & Cloud in den Kalender übernehmen.","Wähle einen Stand aus, lade ihn herunter und öffne die Datei über „Sicherung laden“.","„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung Startdatum, Terminänderungen und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
  10:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Markiere die Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der jeweiligen Anleitung zusätzlich protokollieren.","An einem Ruhetag ist ein entspannter Spaziergang ausreichend."],
  11:["Öffne den Anmeldelink in deiner E-Mail oder gib den zugesandten Code ein. Danach kannst du Face ID einrichten."],
@@ -318,7 +319,7 @@ const helpText={
  13:["Verwende deine eigene E-Mail-Adresse und bestätige sie, wenn du dazu aufgefordert wirst."],
  14:["Über den Link in der E-Mail kannst du ein neues Passwort festlegen."],
  15:["Das neue Passwort gilt für dein angemeldetes Konto. Verwende mindestens zwölf Zeichen."],
- 16:["Gib deinen Anzeigenamen und den Code der anderen Person ein. Der Code gilt 48 Stunden und kann nur einmal verwendet werden."],
+ 16:["Gib deinen Namen für Profil und Trainingsprotokoll und den Code der anderen Person ein. Der Code gilt 48 Stunden und kann nur einmal verwendet werden."],
  17:["Mit einem Passkey kannst du dich beispielsweise per Face ID anmelden. Hinterlege nach Möglichkeit einen zweiten Passkey. Die Anmeldung per E-Mail bleibt verfügbar."]
 };
 function identity(){
@@ -346,75 +347,83 @@ function avatar(data=savedPhoto()){
 }
 function photoPage(){
  const existing=savedPhoto();
- return '<h1>Mein Profil</h1><section class="card photo-editor">'+
- '<div class="photo-preview">'+avatar(existing)+'</div>'+
- '<p>Das Bild bleibt auf diesem Gerät. Nur der runde Ausschnitt wird angezeigt. Gespeichert wird eine kleine quadratische Kopie ohne die ursprünglichen Fotodaten.</p>'+
- '<p>JPEG oder PNG bis 12 MB und 25 Megapixel.</p>'+
- '<button class="secondary-button" id="photoPick">'+(existing?'Anderes Bild wählen':'Bild auswählen')+'</button>'+
- '<button class="primary-button" id="photoSave" hidden>Profilbild speichern</button>'+
- '<button id="photoRemove" '+(existing?'':'hidden')+'>Profilbild entfernen</button>'+
- '<p role="status" id="photoStatus"></p></section><section class="card profile-details">'+profileContent()+'</section>';
-}
-function imageSize(bytes){
- const v=new DataView(bytes);
- if(v.byteLength>=33&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a&&v.getUint32(8)===13&&v.getUint32(12)===0x49484452)
-  return [v.getUint32(16),v.getUint32(20),"image/png"];
- if(v.byteLength>=4&&v.getUint16(0)===0xffd8){
-  let i=2;
-  while(i+4<=v.byteLength&&v.getUint8(i++)===255){
-   while(i<v.byteLength&&v.getUint8(i)===255)i++;
-   if(i+3>v.byteLength)break;
-   const marker=v.getUint8(i++),length=v.getUint16(i);
-   if(length<2||i+length>v.byteLength||marker===218)break;
-   if([192,193,194].includes(marker)&&length>=8)return [v.getUint16(i+5),v.getUint16(i+3),"image/jpeg"];
-   i+=length;
-  }
- }
- throw Error("Bitte wähle ein JPEG- oder PNG-Foto.");
+ return `<h1>Mein Profil</h1><section class="card photo-editor">
+ <div class="photo-head"><div class="photo-preview">${avatar(existing)}</div>
+ <button class="info" data-info="photo" aria-label="Info zum Profilbild" aria-haspopup="dialog"></button></div>
+ <label class="secondary-button picker"><span id="photoPick">${existing?'Anderes Bild wählen':'Bild auswählen'}</span>
+ <input id="photoFile" type="file" accept="image/*"></label>
+ <p role="status" id="photoStatus"></p>
+ <button class="primary-button" id="photoSave" hidden>Profilbild speichern</button>
+ <button id="photoRemove" ${existing?'':'hidden'}>Profilbild entfernen</button>
+ </section><section class="card profile-details">${profileContent()}</section>`;
 }
 async function thumbnail(file){
- if(!file.size||file.size>12*1024*1024)throw Error("Bitte wähle ein Foto bis 12 MB.");
- const [w,h,type]=imageSize(await file.arrayBuffer());
- if(!w||!h||w*h>25000000||Math.max(w,h)>10000)throw Error("Bitte wähle ein kleineres Foto (maximal 25 Megapixel).");
- const img=new Image(),url=URL.createObjectURL(file.slice(0,file.size,type));
+ if(!file.size)throw Error("Das Foto ist leer. Bitte lade es in der Fotos-App und versuche es erneut.");
+ if(file.size>32*1024*1024)throw Error("Bitte wähle ein Foto bis 32 MB.");
+ const header=await file.slice(0,32).arrayBuffer(),v=new DataView(header);
+ let type="";
+ if(v.byteLength>=12){
+  const first=v.getUint32(0);
+  if(v.getUint16(0)===0xffd8)type="image/jpeg";
+  else if(first===0x89504e47&&v.getUint32(4)===0x0d0a1a0a)type="image/png";
+  else if(first===0x52494646&&v.getUint32(8)===0x57454250)type="image/webp";
+  else if(v.getUint32(4)===0x66747970){
+   const brand=String.fromCharCode(...new Uint8Array(header,8,4));
+   if(/^(heic|heix|hevc|hevx|heis|heim)$/.test(brand))type="image/heic";
+   if(/^(mif1|msf1)$/.test(brand))type="image/heif";
+   if(/^(avif|avis)$/.test(brand))type="image/avif";
+  }
+ }
+ if(!type)throw Error("Unbekanntes Fotoformat. Bitte wähle ein JPEG oder PNG.");
+ const img=new Image(),url=URL.createObjectURL(file.type===type?file:file.slice(0,file.size,type));
  try{
-  img.src=url;
-  await img.decode();
+  await new Promise((resolve,reject)=>{
+   const timer=setTimeout(()=>reject(Error("Das Laden dauert zu lange. Bitte öffne das Bild zuerst in Fotos.")),20000);
+   img.onload=()=>{clearTimeout(timer);resolve()};
+   img.onerror=()=>{clearTimeout(timer);reject(Error("Dieses Foto lässt sich nicht öffnen. Bitte versuche es als JPEG oder PNG."))};
+   img.src=url;
+  });
+  const w=img.naturalWidth,h=img.naturalHeight,side=Math.min(w,h);
+  if(!side||w*h>52000000||Math.max(w,h)>14000)throw Error("Bitte wähle ein kleineres Foto (maximal 52 Megapixel).");
   const canvas=document.createElement("canvas");
   canvas.width=canvas.height=192;
-  const ctx=canvas.getContext("2d"),side=Math.min(img.naturalWidth,img.naturalHeight);
+  const ctx=canvas.getContext("2d");
   ctx.fillStyle="#fff";ctx.fillRect(0,0,192,192);
-  ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,192,192);
-  return canvas.toDataURL("image/jpeg",.86);
+  ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,192,192);
+  const data=canvas.toDataURL("image/jpeg",.86);
+  if(!data.startsWith("data:image/jpeg;base64,"))throw Error("Das Foto konnte nicht verkleinert werden.");
+  return data;
  }finally{URL.revokeObjectURL(url)}
 }
 function setupPhoto(){
  const page=main.querySelector(".photo-editor"),key=photoKey();
  const pick=page.querySelector("#photoPick"),savePhoto=page.querySelector("#photoSave"),remove=page.querySelector("#photoRemove");
- const status=page.querySelector("#photoStatus"),preview=page.querySelector(".photo-preview");
+ const status=page.querySelector("#photoStatus"),preview=page.querySelector(".photo-preview"),input=page.querySelector("#photoFile");
  let draft="";
  const current=()=>page.isConnected&&key===photoKey();
- pick.onclick=()=>{
-  const input=document.createElement("input");
-  input.type="file";input.accept="image/jpeg,image/png";
-  input.onchange=async()=>{
-   if(!current()||!input.files[0])return;
-   savePhoto.hidden=true;pick.disabled=remove.disabled=true;
-   preview.innerHTML=avatar();status.textContent="Vorschau wird erstellt …";
-   try{
-    draft=await thumbnail(input.files[0]);
-    if(!current())return;
-    preview.innerHTML=avatar(draft);savePhoto.hidden=false;status.textContent="Vorschau · Noch nicht gespeichert";
-   }catch(e){status.textContent=e.name==="Error"?e.message:"Das Foto konnte nicht geöffnet werden."}
-   finally{pick.disabled=remove.disabled=false}
-  };
-  input.click();
+ input.onclick=()=>{input.value="";status.textContent="Foto auswählen … Falls kein Bild erscheint, öffne es zuerst in Fotos."};
+ input.oncancel=()=>{status.textContent=draft?"Vorschau · Noch nicht gespeichert":"Kein neues Bild ausgewählt."};
+ input.onchange=async()=>{
+  const file=input.files[0];
+  if(!file){input.oncancel();return}
+  draft="";savePhoto.hidden=true;input.disabled=remove.disabled=true;
+  preview.innerHTML=avatar();status.textContent="Vorschau wird erstellt …";
+  let timer;
+  try{
+   draft=await Promise.race([thumbnail(file),new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(Error("Foto nicht verfügbar. Bitte lade es zuerst in Fotos.")),25000);
+   })]);
+   if(!current())return;
+   preview.innerHTML=avatar(draft);savePhoto.hidden=false;status.textContent="Vorschau · Noch nicht gespeichert";
+  }catch(e){status.textContent=e.name==="Error"?e.message:"Das Foto konnte nicht gelesen werden. Bitte öffne es zuerst in Fotos."}
+  finally{clearTimeout(timer);input.value="";input.disabled=remove.disabled=false}
  };
  function commit(data){
   if(!current())return;
   try{
    if(data)localStorage.setItem(key,data);else localStorage.removeItem(key);
-   preview.innerHTML=avatar();savePhoto.hidden=true;remove.hidden=!data;
+   if(savedPhoto()!==(data||""))throw Error();
+   draft="";preview.innerHTML=avatar();savePhoto.hidden=true;remove.hidden=!data;
    pick.textContent=data?"Anderes Bild wählen":"Bild auswählen";
    status.textContent=data?"Profilbild gespeichert.":"Profilbild entfernt.";
   }catch{status.textContent="Gerätespeicher nicht verfügbar. Dein Bild blieb unverändert."}
@@ -441,7 +450,7 @@ function profileContent(){
  field("Letztes Training",rows.length?when(rows[0]):"Noch kein Training")+
  field("Durchgeführte Trainings",rows.length)+'</dl>'+
  (rows.length?'<details><summary>Trainingstage anzeigen</summary><ul>'+rows.map(r=>'<li>'+esc(when(r))+'</li>').join("")+'</ul></details>':'')+
- '<p class="profile-note">'+(user?"Gezählt werden deine abgeschlossenen Einheiten im aktuellen Plan. Einzelübungen und Importe ohne Zuordnung zählen nicht mit.":"Hier siehst du die abgeschlossenen Einheiten auf diesem Gerät. Über Einstellungen kannst du dich anmelden.")+'</p>';
+ '<button class="info" aria-label="Info zu den Profildaten" aria-haspopup="dialog" data-info="stats"></button>';
 }
 function refreshProfile(){
  document.querySelectorAll('.profile-button span').forEach(el=>el.innerHTML=avatar());
@@ -482,6 +491,14 @@ function pageHeading(p,title=pages[p][0]){
 }
 const infoDialog=document.getElementById("infoDialog");
 function openInfo(p){
+ if(p==="photo"||p==="stats"){
+  const photo=p==="photo";
+  document.getElementById("infoTitle").textContent=photo?"Profilbild":"Profildaten";
+  document.getElementById("infoText").innerHTML=photo?
+   "<p>Wähle ein Bild aus deiner Mediathek oder nimm ein Foto auf. Tippe danach auf „Profilbild speichern“.</p><p>Auf diesem Gerät bleibt eine kleine, quadratische Kopie ohne die ursprünglichen Fotodaten. Angezeigt wird der runde Ausschnitt.</p><p>Bis 32 MB und 52 Megapixel. JPEG und PNG sowie je nach Gerät HEIC, HEIF, WebP und AVIF.</p>":
+   (identity().user?"<p>Gezählt werden deine abgeschlossenen Einheiten im aktuellen Plan. Einzelübungen und Importe ohne Zuordnung zählen nicht mit.</p>":"<p>Hier siehst du die auf diesem Gerät abgeschlossenen Einheiten. Über die Einstellungen kannst du dich anmelden.</p>");
+  infoDialog.showModal();infoDialog.scrollTop=0;return;
+ }
  if(p===18){
   document.getElementById("infoTitle").textContent="Übung protokollieren";
   document.getElementById("infoText").innerHTML="<p>Bestätige die Übung, sobald ihr sie gemacht habt. Die App speichert Datum, Uhrzeit und Person und gleicht den Eintrag mit Supabase ab. Im gemeinsamen Plan seht ihr beide, wer wann trainiert hat.</p><p>Eine einzelne Übung zählt nicht als abgeschlossene Trainingseinheit.</p>";
@@ -493,22 +510,34 @@ function openInfo(p){
  infoDialog.scrollTop=0;
 }
 const tabs=[0,2,4,5];
+const syncLabels={
+ synced:["✓","Synchronisiert"],
+ pending:["⌛","Synchronisierung ausstehend"],
+ failed:["×","Nicht verbunden oder nicht synchronisiert"]
+};
+function syncKind(){return window.abbyCloud?.syncState?.()||"failed"}
+function badge(kind){
+ const [symbol,label]=syncLabels[kind];
+ return `<span class="sync-badge" data-state="${kind}" role="img" aria-label="${label}">${symbol}</span>`;
+}
+function legend(){
+ return '<section class="card legend"><h2>Statussymbole</h2>'+Object.entries(syncLabels).map(([k,v])=>'<p>'+badge(k)+v[1]+'</p>').join("")+'</section>';
+}
 function updateSyncIcon(){
- const icon=document.getElementById("syncIcon");
- if(!icon)return;
- const kind=window.abbyCloud?.syncState()||"failed";
- const [symbol,label]={
-  synced:["✓","Synchronisiert"],
-  pending:["⌛","Synchronisierung ausstehend"],
-  failed:["✕","Synchronisierung nicht durchgeführt"]
- }[kind];
- icon.dataset.state=kind;
- icon.textContent=symbol;
- icon.setAttribute("aria-label",label);
- icon.title=label;
+ const icons=document.querySelectorAll(".sync-current");
+ if(!icons.length)return;
+ const kind=syncKind();
+ for(const el of icons){
+  if(el.dataset.state!==kind){el.dataset.state=kind;el.innerHTML=badge(kind)}
+ }
+}
+function reminderIcon(id){
+ if(id!==6&&id!==22)return "";
+ const shape=id===6?'<path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4M12 3V2"/>':'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/><circle cx="18" cy="5" r="4" fill="#ec424d"/>';
+ return `<svg class="remind-icon" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg>`;
 }
 function menu(id,title=pages[id][0],subtitle=""){
- return `<button type="button" class="menu-row" data-go="${id}"><span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span>${id===9?'<span id="syncIcon" role="img"></span>':''}<b aria-hidden="true">›</b></button>`;
+ return `<button type="button" class="menu-row" data-go="${id}">${reminderIcon(id)}<span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span>${[9,21].includes(id)?'<span class="row-status">Status <span class="sync-current">'+badge(syncKind())+'</span></span>':''}<b aria-hidden="true">›</b></button>`;
 }
 function content(p){
  const signed=!!window.abbyCloud?.getUser();
@@ -518,12 +547,13 @@ function content(p){
  case 1:return renderIntro();
  case 2:return exerciseList();
  case 4:return heading+'<section id="historyList" class="card info-card"></section>';
- case 5:return heading+'<div class="card menu">'+menu(20)+menu(6)+menu(21)+menu(9)+'</div>'+release();
- case 21:return heading+'<div class="card menu">'+menu(7)+menu(8)+'</div>';
+ case 5:return heading+'<div class="card menu">'+menu(20)+menu(6)+menu(22)+menu(21)+menu(9)+'</div>'+release();
+ case 21:return heading+'<div class="card menu">'+menu(7)+menu(8)+'</div>'+legend();
+ case 22:return heading+(window.pushForm?.()||"");
  case 6:return heading+(window.reminderForm?.()||"");
  case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
- case 9:return heading+renderAccountTools();
+ case 9:return heading+renderAccountTools()+legend();
  case 20:return photoPage();
  case 18:return '<article class="exercise-page">'+renderExercise(exerciseId)+'</article>';
  case 19:return '<h1>Training '+(editing.action==="move"?"verschieben":"absagen")+'</h1><section id="planner" class="card">'+drawPlanner()+'</section>';
@@ -533,14 +563,16 @@ function content(p){
 }
 function go(n,push=true){
  if(!pages[n])return;
+ const previous=state.page,backward=parentPage()===n;
  if(push&&window.history&&n!==state.page){
    if(parentPage()===n&&history.state?.from===n){history.back();return}
    history.replaceState({...history.state,scroll:window.scrollY},"");
-   history.pushState({page:n,date:state.selected,from:state.page,exercise:exerciseId,
+   history.pushState({page:n,date:state.selected,from:state.page,parentScroll:window.scrollY,exercise:exerciseId,
      edit:n===19?{action:editing.action,date:editing.date}:null,tab:tabs.includes(n)?n:history.state?.tab??0},"");
  }
  state.page=n;
  render();
+ animateEntry(previous,n,backward);
  if([0,4,10].includes(n))window.abbyCloud?.checkView();
  window.scrollTo({top:0,behavior:"instant"});
  main.focus?.({preventScroll:true});
@@ -597,6 +629,7 @@ function render(){
  if(p===5)updateSyncIcon();
  if(p===9)cloudBackup();
  if(p===20)setupPhoto();
+ if(p===22)window.checkPush?.();
  if(p===18)window.abbyShared?.onRender();
  let tab=[18,19,20].includes(p)?(window.history?.state?.tab??parent):p===10&&parent===4?4:p;
  while(pages[tab][1]!==undefined)tab=pages[tab][1];
@@ -612,7 +645,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.apply!==undefined){applyPlan();return}
  if(b.dataset.restore){restorePlan(b.dataset.restore);return}
  if(b.dataset.tip!==undefined){tipIndex=+b.dataset.tip;b.closest('.encouragement').outerHTML=encouragement();main.querySelector('[data-tip]').focus({preventScroll:true});return}
- if(b.dataset.info!==undefined){openInfo(+b.dataset.info);return}
+ if(b.dataset.info!==undefined){openInfo(Number.isNaN(+b.dataset.info)?b.dataset.info:+b.dataset.info);return}
  if(b.dataset.go){if(infoDialog.open)infoDialog.close();go(+b.dataset.go);return}
  if(b.dataset.exercise){exerciseId=+b.dataset.exercise;go(18);return}
  if(b.hasAttribute("data-today")||b.dataset.month||b.dataset.date){
@@ -659,9 +692,90 @@ importInput.addEventListener("change",async e=>{
   state.start=monday(p.start);state.schedule=cleanSchedule(p.schedule);state.selected=valid(p.selected)?p.selected:state.start;state.month=state.selected.slice(0,7);state.done=Object.fromEntries(Object.entries(p.done).filter(([d,v])=>valid(d)&&v===true));save(true);render();showNote("Sicherung eingelesen");
  }catch(err){showNote("Die Sicherung konnte nicht gelesen werden.")}finally{e.target.value=""}
 });
-let touch=null;
-main.addEventListener("touchstart",e=>{if(e.touches.length!==1){touch=null;return}touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-main.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
+let touch=null,entryAnimation=null,swipeTarget=null;
+const reducedMotion=()=>window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const slideEase="cubic-bezier(.22,.75,.22,1)";
+function animateEntry(from,to,back){
+ entryAnimation?.cancel();
+ const swiped=swipeTarget===to;
+ swipeTarget=null;
+ if(swiped||from===to||!main.animate||reducedMotion())return;
+ const lateral=tabs.includes(from)&&tabs.includes(to);
+ const offset=lateral?(tabs.indexOf(from)<tabs.indexOf(to)?35:-35):back?-22:65;
+ entryAnimation=main.animate([{transform:'translateX('+offset+'%)',opacity:.65},{transform:'translateX(0)',opacity:1}],{duration:270,easing:slideEase});
+}
+function swipePreview(t){
+ const layer=document.createElement("div");
+ layer.className="swipe-preview app-frame";
+ layer.inert=true;layer.setAttribute("aria-hidden","true");
+ const inner=document.createElement("div");
+ inner.className="main-content";
+ const parent=pages[t.target][1];
+ inner.innerHTML=(parent===undefined?"":subnav(pages[parent][0],""))+content(t.target);
+ if(t.target===4)window.abbyShared?.previewHistory?.(inner.querySelector("#historyList"));
+ inner.querySelectorAll("[id]").forEach(el=>el.removeAttribute("id"));
+ layer.append(inner);document.body.append(layer);
+ if(t.back&&history.state?.from===t.target)layer.scrollTop=history.state?.parentScroll||0;
+ return layer;
+}
+function dragTo(t,distance){
+ const x=t.sign*distance;
+ main.style.transform='translate3d('+x+'px,0,0)';
+ t.layer.style.transform='translate3d('+((x-t.sign*t.width)*(t.back ? 0.28 : 1))+'px,0,0)';
+}
+function finishSwipe(commit=false){
+ const t=touch;touch=null;
+ if(!t?.sign)return;
+ const complete=()=>{
+  if(commit&&t.page===state.page){
+   swipeTarget=t.target;go(t.target);
+  }
+ };
+ if(!t.layer){complete();return}
+ const duration=commit?190:155;
+ const transition='transform '+duration+'ms '+slideEase;
+ main.style.transition=t.layer.style.transition=transition;
+ dragTo(t,commit?t.width:0);
+ setTimeout(()=>{
+  t.layer.remove();main.classList.remove("dragging");
+  main.style.transition="";main.style.transform="";
+  complete();
+ },duration);
+}
+main.addEventListener("touchstart",e=>{
+ if(touch)finishSwipe();
+ if(e.touches.length!==1||main.classList.contains("dragging")||infoDialog.open||cancelQuestion||
+    e.target.closest("input,textarea,select,label,form,[contenteditable],code")||window.getSelection()?.toString())return;
+ const {clientX:x,clientY:y}=e.touches[0];
+ touch={x,y,page:state.page,start:e.timeStamp,width:Math.min(innerWidth,640)};
+},{passive:true});
+main.addEventListener("touchmove",e=>{
+ const t=touch;if(!t)return;
+ if(e.touches.length!==1||state.page!==t.page||!e.cancelable){finishSwipe();return}
+ const dx=e.touches[0].clientX-t.x,dy=e.touches[0].clientY-t.y;
+ if(!t.sign){
+  if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;
+  if(Math.abs(dx)<Math.abs(dy)*1.5){touch=null;return}
+  const parent=parentPage(),sign=Math.sign(dx);
+  t.back=parent!==undefined;
+  const target=t.back?parent:tabs[tabs.indexOf(t.page)-sign];
+  if(target===undefined||(t.back&&sign<0)){touch=null;return}
+  t.sign=sign;t.target=target;
+  if(!reducedMotion()){
+   entryAnimation?.cancel();t.layer=swipePreview(t);
+   main.classList.add("dragging");
+  }
+ }
+ e.preventDefault();
+ t.distance=Math.min(t.width,Math.max(0,dx*t.sign));
+ if(t.layer)dragTo(t,t.distance);
+},{passive:false});
+main.addEventListener("touchend",e=>{
+ if(!touch)return;
+ const {distance:d,width,start}=touch;
+ finishSwipe(d>width*.29||(d>48&&d/(e.timeStamp-start)>.45));
+},{passive:true});
+main.addEventListener("touchcancel",()=>finishSwipe(),{passive:true});
 document.addEventListener("keydown",e=>{if(infoDialog.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.target.closest("select,.cal-day"))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 focusPlan();
 

@@ -20,12 +20,7 @@ const note=()=>message?'<p role="status" class="abby-shared-note">'+esc(message)
 function menuDay(d,info){
  return '<button class="menu-row" data-day="'+d+'"><span>'+esc(displayDate(d))+'<small>'+esc(info)+'</small></span><b aria-hidden="true">›</b></button>';
 }
-function render(){
- const auth=user(), c=client();
- members=cloud()?.data()?.members||[];events=cloud()?.data()?.events||[];
- const old=area.querySelector('#abbySharedPanel');if(old)old.remove();
- if(state.page===4){
-   const list=document.getElementById('historyList');
+function previewHistory(list){
    const days=Object.keys(state.done).filter(d=>valid(d)&&state.done[d]).sort().reverse();
    const entries=events.slice().sort((a,b)=>Date.parse(b.performed_at)-Date.parse(a.performed_at));
    const changes=Object.entries(state.schedule).sort(([a],[b])=>b.localeCompare(a));
@@ -40,6 +35,14 @@ function render(){
        return menuDay(d,info);
      }).join('')+'</div>':'<p>Noch keine Einheit abgeschlossen.</p>')+
      (entries.length?'<h3>Einzelne Übungen</h3><div class="abby-shared-log">'+entries.map(e=>'<div class="abby-shared-log-item"><strong>'+esc(exerciseName(e.exercise_id))+'</strong><small>'+esc(displayTime(e.performed_at))+' · '+esc(who(e.actor_id))+'</small></div>').join('')+'</div>':'<p>Noch keine einzelnen Übungen protokolliert.</p>');
+}
+function render(){
+ const auth=user(), c=client();
+ members=cloud()?.data()?.members||[];events=cloud()?.data()?.events||[];
+ const old=area.querySelector('#abbySharedPanel');if(old)old.remove();
+ if(state.page===4){
+   const list=document.getElementById('historyList');
+   previewHistory(list);
    return;
  }
  if(!auth||!c||![8,16].includes(state.page))return;
@@ -47,17 +50,17 @@ function render(){
  const m=membership();
  let html='<h3>🐾 Gemeinsamer Abby-Trainingsplan</h3>';
  if(!m){
-   html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Name (wird im Protokoll angezeigt)<input name="displayName" required maxlength="50" placeholder="z. B. Alex" autocomplete="nickname"></label><button type="submit" class="primary-button">Trainingsgruppe erstellen und Einladungscode anzeigen</button></form>';
+   html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" required maxlength="50" placeholder="z. B. Alex" autocomplete="nickname"></label><button type="submit" class="primary-button">Trainingsgruppe erstellen und Einladungscode anzeigen</button></form>';
    html+=menu(16,'Ich habe bereits einen Einladungscode');
-   if(state.page===16)html='<form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form>';
+   if(state.page===16)html='<form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form>';
 
  }else{
    html+='<div class="abby-shared-people"><strong>Mitglieder:</strong> '+(members.length?members.map(m=>esc(m.display_name)+(m.role==='owner'?' (Verwaltung)':'')).join(' · '):'Wird geladen …')+'</div>';
    if(m.role==='owner'){
-     if(members.length<2)html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Anzeigename<input name="displayName" maxlength="50" required value="'+esc(m.display_name)+'"></label><button class="secondary-button" type="submit">Neuen Einladungscode erzeugen (48 Stunden gültig)</button></form>';
+     if(members.length<2)html+='<form id="abbyMakeInvite" class="abby-cloud-form"><button class="secondary-button" type="submit">Neuen Einladungscode erzeugen (48 Stunden gültig)</button></form>';
      if(invite)html+='<div class="abby-shared-invite"><strong>Einladungscode</strong><code id="abbyInviteText">'+esc(invite)+'</code><button type="button" class="secondary-button" id="abbyCopyInvite">Code kopieren</button><small>Nur an die zweite Person weitergeben. Einmal verwendbar, nach 48 Stunden abgelaufen.</small></div>';
    }
-   html+='<form id="abbyDisplayName" class="abby-cloud-form"><label>Deinen Namen im Trainingsprotokoll ändern<input name="displayName" required maxlength="50" value="'+esc(m.display_name)+'"></label><button type="submit" class="secondary-button">Namen speichern</button></form>';
+   html+='<form id="abbyDisplayName" class="abby-cloud-form"><label>Dein Name in Profil und Trainingsprotokoll<input name="displayName" required maxlength="50" value="'+esc(m.display_name)+'"></label><button type="submit" class="secondary-button">Namen speichern</button></form>';
  }
  section.innerHTML=html+note();
  area.append(section);
@@ -78,7 +81,8 @@ async function onSessionChanged(){
  try{await refresh()}catch(e){message='Trainingsgruppe: '+(e.message||'Verbindung fehlgeschlagen');render()}
 }
 async function createInvite(form){
- const name=form.elements.displayName.value.trim();
+ const name=membership()?.display_name||form.elements.displayName?.value.trim();
+ if(!name)throw Error("Bitte gib zuerst deinen Namen ein.");
  const r=await client().rpc('abby_issue_invite',{p_display_name:name});
  if(r.error)throw r.error;
  invite=r.data;message='Der Code ist bereit. Öffne AbbyTraining auf dem zweiten Handy und melde dich mit dem zweiten Konto an.';
@@ -127,6 +131,6 @@ main.addEventListener('click',async e=>{
  const b=e.target.closest('#abbyLogExercise');if(!b)return;
  try{await record(b.dataset.id)}catch(err){message='Übung nicht gespeichert: '+(err.message||'Fehler');showNote(message);render()}
 });
-window.abbyShared={render,onRender,onSessionChanged,refresh};
+window.abbyShared={previewHistory,render,onRender,onSessionChanged,refresh};
 onSessionChanged();
 })();
