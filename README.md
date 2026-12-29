@@ -1,3 +1,15 @@
+# AbbyTraining · Version 17 · 29.12.2026
+
+[App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)
+
+- „Nächste Einheit“ öffnet den nächsten offenen Trainingstag mit seinen Übungen.
+- Unter „Übungen“ steht „Vorbereitung & Sicherheit“ über der Liste. Übung 12 hat eine eigene Bildkarte.
+- „Anmeldung → Historie“ zeigt erledigte Einheiten und protokollierte Übungen.
+- „Anmeldung → Einstellungen“ führt zu Erinnerung, Cloud-Zugang, gemeinsamem Trainingsplan mit Startdatum und Datensicherung.
+- Unterseiten haben einen Zurück-Link. Die Übungsanleitungen lassen sich über das Kreuz schließen.
+
+## Archiv bis v16
+
 # AbbyTraining · v16
 
 [App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)

@@ -35,15 +35,28 @@ function show(){
   let body='';
   if(!configured)body='<h2>☁️ Cloud verbinden</h2><p>Für die automatische Synchronisierung Projekt-URL und öffentlichen Supabase-Schlüssel eintragen.</p><form id="cloudConfig" class="abby-cloud-form"><label>Supabase-Projekt-URL<input name="url" type="url" required placeholder="https://xxxx.supabase.co"></label><label>Publishable Key<input name="key" type="text" required autocomplete="off" placeholder="sb_publishable_..."></label><button class="primary-button">Verbinden</button></form><p class="cloud-caption">Nur einen öffentlichen Publishable-/Anon-Key verwenden. Niemals einen Secret- oder Service-Role-Key.</p>';
   else if(!client)body='<h2>☁️ Cloud verbinden</h2><p>Die Verbindung ist noch nicht bereit. Offline kannst du weitertrainieren.</p><button class="secondary-button" id="cloudRetry" type="button">Erneut verbinden</button>';
-  else if(!user)body='<h2>🔐 Bei AbbyTraining anmelden</h2><p>Melde dich bequem mit Face ID, Touch ID oder deinem Passkey an und synchronisiere deinen Trainingsstand.</p><button type="button" class="primary-button abby-passkey-main" id="cloudPasskeyLogin">Mit Face ID / Passkey anmelden</button><details class="abby-cloud-recovery" '+(mail?'open':'')+'><summary>Erste Anmeldung oder Zugang wiederherstellen</summary><p>Einmalig per E-Mail-Link anmelden, danach Face ID einrichten. Der Link hilft dir auch beim Gerätewechsel.</p><form class="abby-cloud-form" id="cloudEmail"><label>E-Mail-Adresse<input name="email" type="email" required autocomplete="email" placeholder="name@beispiel.de"></label><button type="submit" class="secondary-button">Anmeldelink senden</button></form>'+(mail?'<form class="abby-cloud-form" id="cloudCode"><label>Optional: Code aus der E-Mail<input name="code" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required autocomplete="one-time-code" placeholder="123456"></label><button type="submit" class="primary-button">Mit Code anmelden</button></form>':'')+'</details><details class="abby-cloud-recovery"><summary>Mit E-Mail und Passwort anmelden</summary><p>Jede Person verwendet die eigene E-Mail-Adresse und ein eigenes Passwort.</p><form class="abby-cloud-form" id="abbyPasswordLogin"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label><label>Passwort<input type="password" name="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Anmelden</button></form><details><summary>Neues Konto erstellen</summary><form class="abby-cloud-form" id="abbyPasswordSignup"><label>E-Mail<input type="email" name="email" required></label><label>Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button class="secondary-button" type="submit">Konto erstellen</button></form></details><details><summary>Passwort vergessen?</summary><form class="abby-cloud-form" id="abbyPasswordReset"><label>E-Mail<input type="email" name="email" required></label><button class="secondary-button" type="submit">Zurücksetzlink senden</button></form></details></details>';
+  else if(!user){
+    switch(state.page){
+    case 11:
+      body='<p>Einmalig per E-Mail-Link anmelden, danach Face ID einrichten.</p><form class="abby-cloud-form" id="cloudEmail"><label>E-Mail-Adresse<input name="email" type="email" required autocomplete="email" placeholder="name@beispiel.de"></label><button type="submit" class="secondary-button">Anmeldelink senden</button></form>'+(mail?'<form class="abby-cloud-form" id="cloudCode"><label>Optional: Code aus der E-Mail<input name="code" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required autocomplete="one-time-code" placeholder="123456"></label><button type="submit" class="primary-button">Mit Code anmelden</button></form>':'');break;
+    case 12:
+      body='<form class="abby-cloud-form" id="abbyPasswordLogin"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label><label>Passwort<input type="password" name="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Anmelden</button></form>'+menu(13)+menu(14,'Passwort vergessen?');break;
+    case 13:body='<form class="abby-cloud-form" id="abbyPasswordSignup"><label>E-Mail<input type="email" name="email" required></label><label>Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button class="secondary-button" type="submit">Konto erstellen</button></form>';break;
+    case 14:body='<form class="abby-cloud-form" id="abbyPasswordReset"><label>E-Mail<input type="email" name="email" required></label><button class="secondary-button" type="submit">Zurücksetzlink senden</button></form>';break;
+    default:body='<button type="button" class="primary-button abby-passkey-main" id="cloudPasskeyLogin">Mit Face ID / Passkey anmelden</button>'+menu(12,'Mit E-Mail und Passwort anmelden')+menu(11,'Erste Anmeldung oder Zugang wiederherstellen');
+    }
+  }
+  else if(state.page===8||state.page===16)body='';
   else {
     body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+escapeText(status())+'</span></div><p>Angemeldet: <strong>'+escapeText(user.email||'Benutzer')+'</strong></p>';
     if(groupInfo?.role==='member')body+='<button class="secondary-button" id="mergePersonal">Frühere eigene Trainingstage ergänzen</button>';
     if(Object.values(loadJSON(KEY,{}).done||{}).some(Boolean))body+='<button class="secondary-button" id="cloudUpload">Lokale Häkchen ergänzen</button>';
-    body+='<section class="abby-passkey-box"><h3>🔑 Face ID und Passkeys</h3><p>Jetzt einen Passkey einrichten. Für den Notfall bleibt die E-Mail-Anmeldung erhalten. Hinterlege möglichst einen zweiten Passkey.</p><div class="abby-cloud-actions"><button class="primary-button" type="button" id="cloudRegisterPasskey">Face ID / Passkey einrichten</button><button class="secondary-button" type="button" id="cloudManagePasskeys">Passkeys verwalten</button></div>'+(passkeyListLoaded?'<div class="abby-passkey-list">'+(passkeyEntries.length?passkeyEntries.map(p=>'<div class="abby-passkey-item"><span>'+escapeText(p.friendly_name||'Passkey')+'<small> · '+escapeText(p.created_at?new Date(p.created_at).toLocaleDateString('de-DE'):'')+'</small></span><button type="button" class="secondary-button" data-passkey-remove="'+escapeText(p.id)+'">Entfernen</button></div>').join(''):'<p>Noch kein Passkey hinterlegt.</p>')+'</div>':'')+'</section>';
-    body+='<details class="abby-cloud-recovery"><summary>Passwort für dieses Konto festlegen oder ändern</summary><form class="abby-cloud-form" id="abbyPasswordChange"><label>Neues Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button type="submit" class="secondary-button">Passwort speichern</button></form></details><div class="abby-cloud-actions"><button class="secondary-button" type="button" id="cloudSync">Jetzt synchronisieren</button><button class="secondary-button" type="button" id="cloudLogout">Abmelden</button></div>';
+    if(state.page===17){
+      body='<section class="abby-passkey-box"><h3>🔑 Face ID und Passkeys</h3><p>Jetzt einen Passkey einrichten. Für den Notfall bleibt die E-Mail-Anmeldung erhalten. Hinterlege möglichst einen zweiten Passkey.</p><div class="abby-cloud-actions"><button class="primary-button" type="button" id="cloudRegisterPasskey">Face ID / Passkey einrichten</button><button class="secondary-button" type="button" id="cloudManagePasskeys">Passkeys verwalten</button></div>'+(passkeyListLoaded?'<div class="abby-passkey-list">'+(passkeyEntries.length?passkeyEntries.map(p=>'<div class="abby-passkey-item"><span>'+escapeText(p.friendly_name||'Passkey')+'<small> · '+escapeText(p.created_at?new Date(p.created_at).toLocaleDateString('de-DE'):'')+'</small></span><button type="button" class="secondary-button" data-passkey-remove="'+escapeText(p.id)+'">Entfernen</button></div>').join(''):'<p>Noch kein Passkey hinterlegt.</p>')+'</div>':'')+'</section>';
+    }else if(state.page===15)body='<form class="abby-cloud-form" id="abbyPasswordChange"><label>Neues Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button type="submit" class="secondary-button">Passwort speichern</button></form>';
+    else body+=menu(17)+menu(15,'Passwort festlegen oder ändern')+'<div class="abby-cloud-actions"><button class="secondary-button" type="button" id="cloudSync">Jetzt synchronisieren</button><button class="secondary-button" type="button" id="cloudLogout">Abmelden</button></div>';
   }
-  area.innerHTML=body+(notice?'<p class="abby-cloud-note" role="status">'+escapeText(notice)+'</p>':'');
+  area.innerHTML=body+(notice&&![8,16].includes(state.page)?'<p class="abby-cloud-note" role="status">'+escapeText(notice)+'</p>':'');
   window.abbyShared?.render?.();
 }
 let snapshot=null, scope='', error='', conflict='', generation=0;
@@ -111,7 +124,7 @@ function setGroup(info){
    if(valid(legacy.start))enqueue('start',legacy.start);
    for(const [d,v] of Object.entries(legacy.days))if(valid(d))enqueue(d,!!v,{time:'-infinity'});
  }
- view();focusPlan();render();
+ view();if(state.page!==10)focusPlan();render();
 }
 async function sync(){
  if(!user||!client||busy)return;
@@ -139,8 +152,8 @@ async function sync(){
    write(scope+':changes',q);
    snapshot=data;view();error='';
    if(data.conflicts.length)conflict='Gleichzeitig geändert. Cloud-Stand übernommen für '+data.conflicts.join(', ')+'. Bitte prüfen und ggf. erneut setzen.';
-   if(initial)focusPlan();
-   if(changed&&!state.page)render();
+   if(initial&&state.page!==10)focusPlan();
+   if(changed&&(!state.page||state.page===10))render();
    const start=document.getElementById('startDate');
    if(start&&document.activeElement!==start)start.value=state.start;
    if(Object.keys(q).length)schedule();
@@ -158,7 +171,7 @@ async function reloadGroup(){
  if(error)throw Error(error);
 }
 window.abbyCloud={
- onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
+ show,onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
  getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
  ids:d=>scope?(readQueue()[d]?.ids||snapshot?.days[d]?.exercises):null,
  data:()=>snapshot,log:n=>{if(!scope)throw Error('Konto noch nicht geladen');enqueue('event:'+crypto.randomUUID(),n,{date:iso(new Date())})}
@@ -172,12 +185,14 @@ async function sessionChanged(s){
  const local=loadJSON(KEY,{});
  state.start=valid(local.start)?monday(local.start):monday(TODAY);
  state.done=user?{}:local.done||{};
- before=snap();focusPlan();
+ before=snap();if(state.page!==10)focusPlan();
  if(user){
    const cached=loadJSON('abby16:member:'+user.id,null);
    if(cached)setGroup(cached.member_id?cached:null);
  }
- render();show();window.abbyShared?.onSessionChanged();
+ if((user&&[11,12,13,14].includes(state.page))||(!user&&[15,16,17].includes(state.page)))go(7,false);
+ else render();
+ show();window.abbyShared?.onSessionChanged();
  if(user)await sync();
 }
 function ensurePasskeySupport(){

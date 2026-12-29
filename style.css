@@ -164,3 +164,22 @@ body:has(dialog[open]){overflow:hidden}
 .remind label{display:flex;align-items:center;gap:8px;margin:12px 0}
 .remind input[type=time]{margin-left:auto;font-size:16px;max-width:45%}
 .remind input[type=checkbox]{width:20px;height:20px}
+
+.menu{overflow:hidden;margin:18px 0}
+.menu-row,.back-link{display:flex;align-items:center;text-align:left;border:0;color:var(--forest);font-weight:600}
+.menu-row{width:100%;justify-content:space-between;gap:12px;padding:15px 16px;background:var(--paper);border-radius:16px}
+.menu .menu-row{border-radius:0}
+.menu-row+.menu-row{border-top:1px solid var(--line)}
+.menu-row small{display:block;color:#567268;font-weight:400;margin-top:4px}
+.menu-row b,.back-link span{font-size:26px;line-height:1;color:#527667}
+.menu-row:active{background:#e2eee6}
+.back-link{gap:6px;min-height:44px;background:transparent;padding:0 4px;margin:-8px 0 10px;color:#256c52}
+.release{text-align:center;font-size:12px;color:#567268;padding:20px 0}
+.closeDetail{background:transparent;border:0;box-shadow:none;border-radius:0;color:var(--forest);font-size:30px}
+.closeDetail:focus,#main:focus{outline:none}
+.closeDetail:focus-visible{text-decoration:underline;text-underline-offset:4px}
+#historyList .abby-shared-log{max-height:none;overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+ .main-content:has(.back-link) > :first-child + *{animation:enter-page .2s ease-out}
+ @keyframes enter-page{from{opacity:.3;transform:translateX(15px)}}
+}

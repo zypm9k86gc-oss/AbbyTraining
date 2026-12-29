@@ -60,13 +60,13 @@ function focusPlan(){
 }
 function refreshDay(){
  if(TODAY===iso(new Date()))return;
- TODAY=iso(new Date());focusPlan();if(!state.page)render();
+ TODAY=iso(new Date());if(state.page!==10)focusPlan();if(!state.page)render();
 }
 setInterval(refreshDay,30000);
 document.addEventListener("visibilitychange",refreshDay);
 const detail=document.getElementById("detail");
 function exerciseList(){
- return '<p class="eyebrow">Abbys Training</p><h1 class="page-title">Übungen</h1><p class="subline">Tippe auf eine Übung für Anleitung und Dosierung.</p><div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b>›</b></button>`).join("")+'</div><button class="secondary-button" data-go="1">Vorbereitung & Sicherheit</button>';
+ return '<p class="eyebrow">Abbys Training</p><h1 class="page-title">Übungen</h1><p class="subline">Tippe auf eine Übung für Anleitung und Dosierung.</p>'+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b>›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
 function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
@@ -80,20 +80,23 @@ function renderCalendar(){
    const cl="cal-day"+(d.getMonth()!==part[1]-1?" outside":"")+(session?" planned":"")+(state.done[date]?" done":"")+(date===state.selected?" selected":"")+(date===TODAY?" today":"");
    grid+='<button type="button" data-date="'+date+'" class="'+cl+'" aria-label="'+esc(fmt(date))+', '+(session?"Training":"frei")+'" aria-pressed="'+(date===state.selected)+'"><span>'+d.getDate()+'</span><span class="indicator">'+(state.done[date]?"✓":session?"•":" ")+'</span></button>';
  }
+ return '<div class="eyebrow">AbbyTraining</div><h1 class="page-title">Abbys Trainingsplan</h1>'+
+ '<div class="hero-card"><div class="hero-copy"><strong>'+esc(fmt(next))+'</strong><p>Montag · Mittwoch · Freitag</p><button class="secondary-button" data-unit="'+next+'">Nächste Einheit →</button></div><img class="hero-dog" src="./assets/abby-portrait.webp" alt="Abby"></div>'+
+ '<button class="syncLine" data-go="3" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+
+ '<div class="section-row"><h2>Trainingskalender</h2><span class="tiny">Tag antippen</span></div><div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
+ dayCard(true)+'<footer class="release">AbbyTraining · Version 17 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+}
+function dayCard(showDate){
  let picked=sessionFor(state.selected);
  const recorded=state.done[state.selected]&&window.abbyCloud?.ids(state.selected)?.filter(n=>Number.isInteger(n)&&EXERCISES[n-1]);
  if(recorded?.length)picked={...picked,ids:recorded};
  if(state.done[state.selected]&&!picked)picked={ids:[]};
- let card='<div class="day-head"><strong>'+esc(fmt(state.selected))+'</strong></div>';
+ let card=!showDate?'':'<div class="day-head"><strong>'+esc(fmt(state.selected))+'</strong></div>';
  if(picked){
   card+='<h3>'+(state.done[state.selected]?"Training erledigt ✓":"Für diesen Tag geplant")+'</h3><div class="task-list">'+picked.ids.map(n=>'<button class="task-row" type="button" data-exercise="'+n+'"><span class="task-num">'+n+'</span>'+esc(EXERCISES[n-1].title)+' ›</button>').join("")+'</div><button class="done-button '+(state.done[state.selected]?"is-done":"")+'" type="button" data-toggle="'+state.selected+'">'+(state.done[state.selected]?"✓ Erledigt · wieder öffnen":"✓ Training erledigt")+'</button><p class="privacy-note">5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.</p>';
  }else{card+='<h3>Ruhetag 🌿</h3><p class="subline">Erholung gehört zum Training. Ein entspannter Spaziergang ist ausreichend.</p>';}
  card+=window.abbyCloud?.history(state.selected)||"";
- return '<div class="eyebrow">AbbyTraining · v16</div><h1 class="page-title">Abbys Trainingsplan</h1>'+
- '<div class="hero-card"><div class="hero-copy"><strong>'+esc(fmt(next))+'</strong><p>Montag · Mittwoch · Freitag</p><button class="secondary-button" data-date="'+next+'">Nächste Einheit →</button></div><img class="hero-dog" src="./assets/abby-portrait.webp" alt="Abby"></div>'+
- '<button class="syncLine" data-go="3" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+
- '<div class="section-row"><h2>Trainingskalender</h2><span class="tiny">Tag antippen</span></div><div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
- '<div class="card day-card">'+card+'</div>';
+ return '<div class="card day-card">'+card+'</div>';
 }
 function renderIntro(){
  return '<p class="eyebrow">Einleitung · Deine Vorbereitung</p><h1 class="page-title">Gut vorbereitet.<br>Sanft trainieren.</h1><p class="subline">Qualität und Freude sind bei einem zwölfjährigen Hund wichtiger als viele Wiederholungen.</p>'+
@@ -112,7 +115,7 @@ function motionGuide(n){
 function renderExercise(n){
  const e=EXERCISES[n-1];
  return '<p class="eyebrow">Übung '+n+' von 12</p><h1 class="page-title">'+esc(e.title)+'</h1><div class="badge-row"><span class="chip '+(e.level==="Fortgeschritten"?"orange":"")+'">'+esc(e.level)+'</span><span class="chip blue">'+esc(e.equipment)+'</span></div>'+
- (n===12?'':'<figure class="card ex-hero">'+illustration(e)+motionGuide(n)+'<figcaption class="ex-hero-caption">Abbys Bildkarte · langsam und kontrolliert arbeiten</figcaption></figure>')+
+ '<figure class="card ex-hero">'+illustration(e)+motionGuide(n)+'<figcaption class="ex-hero-caption">Abbys Bildkarte · langsam und kontrolliert arbeiten</figcaption></figure>'+
  '<div class="goal-card"><span class="goal-label">Ziel der Übung</span>'+esc(e.goal)+'</div>'+
  '<div class="card info-card"><h2>Schritt für Schritt</h2><ol class="steps">'+e.steps.map((s,i)=>'<li class="step"><span class="step-num">'+(i+1)+'</span><p>'+esc(s)+'</p></li>').join("")+'</ol></div>'+
  '<div id="abbyExerciseTracking" class="card abby-exercise-tracking"></div>'+
@@ -120,45 +123,94 @@ function renderExercise(n){
  '<div class="warning"><strong>'+(e.level==="Fortgeschritten"?"Nur unter fachlicher Anleitung":"Worauf du achten solltest")+'</strong>'+esc(e.tip)+'</div>'+
  '<p class="exercise-footer">Die Angaben sind allgemeine Orientierungswerte und ersetzen keine individuelle physiotherapeutische Anleitung.</p>';
 }
-function renderAccountIntro(){
- return '<p class="eyebrow">AbbyTraining · Verwaltung</p><h1 class="page-title">Konto & Trainingsdaten</h1>'+
- '<p class="subline">Anmeldung, gemeinsame Trainingsgruppe, Synchronisierung, Trainingsverlauf und Datensicherung – alles auf einer eigenen Seite.</p>';
-}
 function renderAccountTools(){
  return '<section class="account-data-tools" aria-label="Verwaltung des Trainingsplans">'+
- '<h2 class="section-title">Trainingsdaten verwalten</h2>'+
- '<div class="card start-card"><label for="startDate">Startdatum des Trainings<small>Ab dem gewählten Montag. Erledigte Tage bleiben gespeichert.</small></label><input id="startDate" type="date" value="'+state.start+'"></div>'+
  '<div class="card account-backup-card"><h2>Sichern & Wiederherstellen</h2><p>Eine JSON-Sicherung hilft dir beim Gerätewechsel oder falls du deine Browserdaten verlierst.</p><div class="backups"><button class="secondary-button" type="button" id="exportButton">Fortschritt sichern</button><button class="secondary-button" type="button" id="importButton">Sicherung laden</button></div></div>'+
  '<p class="privacy-note">Ohne Anmeldung bleiben die Daten lokal auf diesem Gerät. Mit Anmeldung werden sie über Supabase synchronisiert.</p></section>';
 }
-function go(n){state.page=Math.max(0,Math.min(3,n));render();window.scrollTo(0,0)}
-function render(){
- const accountPage=state.page===3;
- const panel=document.getElementById("cloudPanel");
- // Move the same live node rather than cloning it: authentication sessions,
- // input handlers, invitations and unsent edits remain intact.
- if(panel.parentNode===main)main.before(panel);
- main.innerHTML=state.page===0?renderCalendar():state.page===1?renderIntro():accountPage?renderAccountIntro():exerciseList();
- if(accountPage){
-   main.appendChild(panel);
-   main.insertAdjacentHTML("beforeend",(window.reminderForm?.()||"")+renderAccountTools());
+const pages=[
+ ["Kalender"],["Vorbereitung & Sicherheit",2],["Übungen"],["Anmeldung"],
+ ["Historie",3],["Einstellungen",3],["Erinnerung",5],["Cloud",5],
+ ["Gemeinsamer Trainingsplan",5],["Datensicherung",5],["Training",0],
+ ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
+ ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
+ ["Face ID und Passkeys",7]
+];
+const tabs=[0,2,3];
+function menu(id,title=pages[id][0],subtitle=""){
+ return `<button type="button" class="menu-row" data-go="${id}"><span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span><b aria-hidden="true">›</b></button>`;
+}
+function content(p){
+ const signed=!!window.abbyCloud?.getUser();
+ const heading='<h1 class="page-title">'+pages[p][0]+'</h1>';
+ switch(p){
+ case 0:return renderCalendar();
+ case 1:return renderIntro();
+ case 2:return exerciseList();
+ case 3:return heading+'<div class="card menu">'+menu(4,"Historie","Trainingsverlauf")+menu(5)+'</div>'+
+   (signed?'':menu(7,"Anmelden","Passkey, E-Mail oder Passwort"));
+ case 4:return heading+'<section id="historyList" class="card info-card"></section>';
+ case 5:return heading+'<div class="card menu">'+menu(6)+menu(7,signed?"Mit Cloud verbunden":"Cloud verbinden")+menu(8)+menu(9)+'</div>';
+ case 6:return heading+(window.reminderForm?.()||"");
+ case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
+   '<div class="card start-card"><label for="startDate">Startdatum des Trainings<small>Ab dem gewählten Montag. Erledigte Tage bleiben gespeichert.</small></label><input id="startDate" type="date" value="'+state.start+'"></div>';
+ case 9:return heading+renderAccountTools();
+ case 10:return '<p class="eyebrow">Trainingseinheit</p><h1 class="page-title">'+esc(fmt(state.selected))+'</h1>'+dayCard(false);
+ default:return heading;
  }
- panel.hidden=!accountPage;
- const label=state.page===0?"Kalender":state.page===1?"Einleitung":accountPage?"Konto & Daten":"Übungen";
- document.getElementById("topPill").textContent=accountPage?"Konto & Daten":state.page===0?"Kalender":state.page===1?"Einleitung":label;
- document.getElementById("pageLabel").textContent=label;
- document.getElementById("prevButton").disabled=state.page===0;
- document.getElementById("nextButton").disabled=accountPage;
- document.getElementById("navHome").setAttribute("aria-current",state.page===0?"page":"false");
- document.getElementById("navAccount").setAttribute("aria-current",accountPage?"page":"false");
- document.getElementById("pageDots").innerHTML=Array.from({length:4},(_,i)=>'<span class="'+(i===state.page?"active":"")+'"></span>').join("");
- document.getElementById("navExercises").setAttribute("aria-current",state.page===2?"page":"false");
+}
+function go(n,push=true){
+ if(!pages[n])return;
+ if(push&&window.history&&n!==state.page){
+   if(parentPage()===n&&history.state?.from===n){history.back();return}
+   history.pushState({page:n,date:state.selected,from:state.page},"");
+ }
+ state.page=n;
+ render();
+ window.scrollTo({top:0,behavior:"instant"});
+ main.focus?.({preventScroll:true});
+}
+if(window.history){
+ history.replaceState({page:0},"");
+ window.addEventListener("popstate",e=>{
+   if(detail.open)detail.close();
+   if(e.state?.page===10&&valid(e.state.date))selectDate(e.state.date);
+   go(e.state?.page||0,false);
+ });
+}
+function parentPage(){
+ const from=window.history?.state?.from;
+ if((state.page===10&&from===4)||(state.page===7&&[3,8].includes(from)))return from;
+ return pages[state.page][1];
+}
+function step(dir){
+ const parent=parentPage();
+ if(parent!==undefined){if(dir<0)go(parent);return}
+ const target=tabs[tabs.indexOf(state.page)+dir];
+ if(target!==undefined)go(target);
+}
+function selectDate(d){state.selected=d;state.month=d.slice(0,7)}
+function render(){
+ const p=state.page,parent=parentPage(),panel=document.getElementById("cloudPanel");
+ if(panel.parentNode===main)main.before(panel);
+ const back=parent===undefined?"":`<button class="back-link" data-go="${parent}"><span aria-hidden="true">‹</span> ${pages[parent][0]}</button>`;
+ main.innerHTML=back+content(p);
+ panel.hidden=![7,8,11,12,13,14,15,16,17].includes(p)||([8,16].includes(p)&&!window.abbyCloud?.getUser());
+ if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
+ if(p===4)window.abbyShared?.render();
+ let tab=p;
+ while(pages[tab][1]!==undefined)tab=pages[tab][1];
+ document.getElementById("topPill").textContent=pages[tab][0];
+ document.getElementById("pageLabel").textContent=pages[p][0];
+ document.getElementById("prevButton").disabled=p===0;
+ document.getElementById("nextButton").disabled=parent!==undefined||p===3;
+ ["navHome","navExercises","navAccount"].forEach((id,i)=>document.getElementById(id).setAttribute("aria-current",tab===tabs[i]?"page":"false"));
 }
 document.getElementById("homeButton").addEventListener("click",()=>go(0));
 document.getElementById("navHome").addEventListener("click",()=>go(0));
 document.getElementById("navAccount").addEventListener("click",()=>go(3));
-document.getElementById("prevButton").addEventListener("click",()=>go(state.page-1));
-document.getElementById("nextButton").addEventListener("click",()=>go(state.page+1));
+document.getElementById("prevButton").addEventListener("click",()=>step(-1));
+document.getElementById("nextButton").addEventListener("click",()=>step(1));
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.close){detail.close();return}
@@ -167,7 +219,8 @@ document.addEventListener("click",e=>{
  detail.innerHTML='<button class="mini-icon-button closeDetail" aria-label="Schließen" data-close="1">×</button>'+renderExercise(+b.dataset.exercise);
  window.abbyShared?.onRender();detail.showModal();detail.scrollTop=0;return}
  if(b.dataset.month){state.month=monthBy(state.month,+b.dataset.month);render();return}
- if(b.dataset.date){state.selected=b.dataset.date;state.month=state.selected.slice(0,7);render();return}
+ if(b.dataset.unit||b.dataset.day){selectDate(b.dataset.unit||b.dataset.day);go(10);return}
+ if(b.dataset.date){selectDate(b.dataset.date);render();return}
  if(b.dataset.toggle){const v=b.dataset.toggle;if(!sessionFor(v)&&!state.done[v])return;if(v>TODAY){alert("Diese Einheit liegt noch in der Zukunft.");return}state.done[v]=!state.done[v];save();render();return}
  if(b.id==="exportButton"){const blob=new Blob([JSON.stringify({version:1,history:window.abbyCloud?.data()?.events||[],records:window.abbyCloud?.data()?.days||{},start:state.start,selected:state.selected,done:state.done},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="abby-training-fortschritt.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
  if(b.id==="importButton"){document.getElementById("importInput").click();return}
@@ -197,8 +250,8 @@ document.getElementById("importInput").addEventListener("change",async e=>{
 });
 let touch=null;
 main.addEventListener("touchstart",e=>{if(e.touches.length!==1){touch=null;return}touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
-main.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)go(state.page+(dx<0?1:-1))},{passive:true});
-document.addEventListener("keydown",e=>{if(detail.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.key==="ArrowRight")go(state.page+1);if(e.key==="ArrowLeft")go(state.page-1)});
+main.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
+document.addEventListener("keydown",e=>{if(detail.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 focusPlan();
 document.addEventListener("dblclick",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
 

@@ -15,18 +15,36 @@ const displayDate=date=>{try{return new Intl.DateTimeFormat('de-AT',{dateStyle:'
 const displayTime=ts=>{try{return new Intl.DateTimeFormat('de-AT',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts))}catch{return ts}};
 const who=id=>members.find(m=>m.member_id===id)?.display_name||(id===user()?.id?'Ich':'Mitglied');
 const note=()=>message?'<p role="status" class="abby-shared-note">'+esc(message)+'</p>':'';
+function menuDay(d,info){
+ return '<button class="menu-row" data-day="'+d+'"><span>'+esc(displayDate(d))+'<small>'+esc(info)+'</small></span><b aria-hidden="true">›</b></button>';
+}
 function render(){
  const auth=user(), c=client();
  members=cloud()?.data()?.members||[];events=cloud()?.data()?.events||[];
  const old=area.querySelector('#abbySharedPanel');if(old)old.remove();
- if(!auth||!c)return;
+ if(state.page===4){
+   const list=document.getElementById('historyList');
+   const days=Object.keys(state.done).filter(d=>valid(d)&&state.done[d]).sort().reverse();
+   const entries=events.slice().sort((a,b)=>Date.parse(b.performed_at)-Date.parse(a.performed_at));
+   list.innerHTML='<h2>Trainingsverlauf</h2>'+
+     (days.length?'<h3>Erledigte Einheiten</h3><div class="abby-shared-log">'+days.map(d=>{
+       const row=cloud()?.data()?.days?.[d];
+       const info=row?.imported?'Importiert':row?.actor_id&&row.performed_at&&row.performed_at!=='-infinity'?who(row.actor_id)+' · '+displayTime(row.performed_at):'';
+       return menuDay(d,info);
+     }).join('')+'</div>':'<p>Noch keine Einheit abgeschlossen.</p>')+
+     (entries.length?'<h3>Einzelne Übungen</h3><div class="abby-shared-log">'+entries.map(e=>'<div class="abby-shared-log-item"><strong>'+esc(exerciseName(e.exercise_id))+'</strong><small>'+esc(displayTime(e.performed_at))+' · '+esc(who(e.actor_id))+'</small></div>').join('')+'</div>':'<p>Noch keine einzelnen Übungen protokolliert.</p>');
+   return;
+ }
+ if(!auth||!c||![8,16].includes(state.page))return;
  const section=document.createElement('section');section.id='abbySharedPanel';section.className='abby-shared-panel';
  const m=membership();
  let html='<h3>🐾 Gemeinsamer Abby-Trainingsplan</h3>';
  if(!m){
    html+='<p>Du kannst deinen Trainingsstand mit einem zweiten, getrennten Konto teilen. Beide Personen melden sich mit ihrer eigenen E-Mail-Adresse und ihrem eigenen Passwort an.</p>';
    html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Name (wird im Protokoll angezeigt)<input name="displayName" required maxlength="50" placeholder="z. B. Alex" autocomplete="nickname"></label><button type="submit" class="primary-button">Trainingsgruppe erstellen und Einladungscode anzeigen</button></form>';
-   html+='<details class="abby-cloud-recovery"><summary>Ich habe bereits einen Einladungscode</summary><form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form></details>';
+   html+=menu(16,'Ich habe bereits einen Einladungscode');
+   if(state.page===16)html='<form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form>';
+
  }else{
    html+='<p>Ihr verwendet einen gemeinsamen Trainingskalender. Trainingseinträge enthalten das genaue Datum, die Uhrzeit und die ausführende Person.</p>';
    html+='<div class="abby-shared-people"><strong>Mitglieder:</strong> '+(members.length?members.map(m=>esc(m.display_name)+(m.role==='owner'?' (Verwaltung)':'')).join(' · '):'Wird geladen …')+'</div>';
@@ -35,12 +53,7 @@ function render(){
      if(invite)html+='<div class="abby-shared-invite"><strong>Einladungscode</strong><code id="abbyInviteText">'+esc(invite)+'</code><button type="button" class="secondary-button" id="abbyCopyInvite">Code kopieren</button><small>Nur an die zweite Person weitergeben. Einmal verwendbar, nach 48 Stunden abgelaufen.</small></div>';
    }
    html+='<form id="abbyDisplayName" class="abby-cloud-form"><label>Deinen Namen im Trainingsprotokoll ändern<input name="displayName" required maxlength="50" value="'+esc(m.display_name)+'"></label><button type="submit" class="secondary-button">Namen speichern</button></form>';
-   html+='<h3 class="abby-history-title">Trainingsverlauf</h3><p>Jede protokollierte Übung ist mit Zeitpunkt und Person gespeichert. Setze das Kalenderhäkchen weiterhin separat, wenn eine ganze Einheit erledigt ist.</p>';
-   html+=events.length?'<div class="abby-shared-log">'+events.map(e=>'<div class="abby-shared-log-item"><strong>'+esc(exerciseName(e.exercise_id))+'</strong><small>'+esc(displayTime(e.performed_at))+' · '+esc(who(e.actor_id))+'</small></div>').join('')+'</div>':'<p>Noch keine einzelnen Übungen protokolliert. Öffne eine Übung und tippe auf „Übung jetzt protokollieren“.</p>';
  }
- const logs=Object.entries(cloud().data()?.days||{}).filter(([,d])=>d.completed).sort(([a],[b])=>b.localeCompare(a));
- if(logs.length)html+='<h3>Erledigte Einheiten</h3><div class="abby-shared-log">'+logs.map(([d,row])=>'<button class="task-row" data-day="'+d+'">'+esc(displayDate(d))+' · '+(row.imported?"Importiert":row.actor_id?esc(who(row.actor_id))+' · '+esc(displayTime(row.performed_at)):'Älterer Eintrag')+'</button>').join('')+'</div>';
- if(!m&&events.length)html+='<h3>Übungsprotokoll</h3><div class="abby-shared-log">'+events.map(e=>'<p>'+esc(exerciseName(e.exercise_id))+' · '+esc(displayTime(e.performed_at))+'</p>').join('')+'</div>';
  section.innerHTML=html+note();
  area.append(section);
 }
@@ -75,7 +88,7 @@ async function joinInvite(form){
  const r=await client().rpc('abby_accept_invite',{p_token:token,p_display_name:name});
  if(r.error)throw r.error;
  invite='';message='Erfolgreich verbunden! Beide Konten sehen nun denselben Kalender.';
- await cloud().refreshGroup();await refresh();
+ await cloud().refreshGroup();if(state.page===16)go(8);await refresh();
 }
 async function rename(form){
  const m=membership();if(!m)throw Error('Bitte zuerst Gruppe erstellen oder beitreten.');
@@ -103,7 +116,7 @@ area.addEventListener('submit',async e=>{
 });
 area.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.day){state.selected=b.dataset.day;state.month=state.selected.slice(0,7);go(0);return}
+
  if(b.id==='abbyCopyInvite'){
    try{await navigator.clipboard.writeText(invite);message='Einladungscode kopiert.'}catch{message='Bitte den Code gedrückt halten und manuell kopieren.'}
    render();
