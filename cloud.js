@@ -7,7 +7,7 @@ const CONFIG_KEY='abby-supabase-public-config-v1';
 const QUEUE_PREFIX='abby-supabase-pending:';
 const escapeText=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const checked=()=>Object.fromEntries(Object.entries(state.done).filter(([d,v])=>valid(d)&&v===true));
-const snap=()=>({start:state.start,days:checked()});
+const snap=()=>({start:state.start,schedule:JSON.stringify(state.schedule),days:checked()});
 let before=snap(),client=null,user=null,notice='',mail='',busy=false,runTimer=null,authUser=null,passkeyEntries=[],passkeyListLoaded=false,groupOwner=null,groupInfo=null;
 const loadJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
 const storeJSON=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
@@ -78,6 +78,7 @@ function updateLine(){
 function view(){
  const q=readQueue();
  state.start=q.start?.value||snapshot?.plan.start_date||state.start;
+ state.schedule=cleanSchedule(q.start?.schedule??snapshot?.plan.schedule);
  state.done={};
  for(const [d,row] of Object.entries(snapshot?.days||{}))if(row.completed)state.done[d]=true;
  for(const [d,row] of Object.entries(q))if(valid(d))state.done[d]=row.value;
@@ -100,10 +101,10 @@ function enqueue(key,value,extra={}){
 }
 function localChanged(imported=false){
  if(!user)return false;
- if(!scope){state.start=before.start;state.done={...before.days};alert('Bitte zuerst die Kontozuordnung laden.');return true}
+ if(!scope){state.start=before.start;state.schedule=JSON.parse(before.schedule);state.done={...before.days};alert('Bitte zuerst die Kontozuordnung laden.');return true}
  const now=snap();
  try{
- if(before.start!==now.start)enqueue('start',now.start);
+ if(before.start!==now.start||before.schedule!==now.schedule)enqueue('start',now.start,{schedule:JSON.parse(now.schedule)});
  for(const d of new Set([...Object.keys(before.days),...Object.keys(now.days)])){
    if(!!before.days[d]!==!!now.days[d])enqueue(d,!!now.days[d],imported?{time:'-infinity'}:{ids:sessionFor(d)?.ids||[]});
  }
@@ -183,7 +184,7 @@ async function sync(){
    snapshot=data;view();error='';
    if(data.conflicts.length)conflict='Gleichzeitig geändert. Cloud-Stand übernommen für '+data.conflicts.join(', ')+'. Bitte prüfen und ggf. erneut setzen.';
    if(initial&&state.page!==10)focusPlan();
-   if(changed&&(!state.page||state.page===10))render();
+   if(changed&&(!state.page||state.page===10||state.page===2))render();
    const start=document.getElementById('startDate');
    if(start&&document.activeElement!==start)start.value=state.start;
 
@@ -233,9 +234,10 @@ async function sessionChanged(s){
  if(authUser===(next?.id||null)){if(!next){show();updateLine()}return}
  stopTimer();lastCheck=quiet=failures=0;generation++;busy=false;user=next;authUser=user?.id||null;
  scope='';snapshot=groupInfo=groupOwner=null;notice=error=conflict='';passkeyEntries=[];passkeyListLoaded=false;
- detail.close();
+ planner.close();detail.close();
  const local=loadJSON(KEY,{});
  state.start=valid(local.start)?monday(local.start):monday(TODAY);
+ state.schedule=user?{}:cleanSchedule(local.schedule);
  state.done=user?{}:local.done||{};
  before=snap();if(state.page!==10)focusPlan();
  if(user){

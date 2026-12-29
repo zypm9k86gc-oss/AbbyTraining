@@ -1,20 +1,13 @@
 /* Systemfarben und Schrift */
 :root {
- color-scheme:light dark;
- --canvas:#f2f2f7; --paper:#fff; --ink:#19191c; --muted:#626268;
- --line:#3c3c432b; --fill:#76768017; --accent:#00755e; --tint:#e0f4ee;
+ color-scheme:light;
+ --canvas:#faf9f2; --paper:#fff; --ink:#273d33; --muted:#58675e;
+ --line:#3c3c432b; --fill:#76768017; --accent:#21694f; --tint:#e1f1e4;
  --glass:#ffffffdb; --warning:#fff2da; --amber:#854500;
  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
  background:var(--canvas); color:var(--ink);
 }
 @supports(font:-apple-system-body){:root{font:-apple-system-body}}
-@media(prefers-color-scheme:dark){
- :root{
-  --canvas:#000; --paper:#1c1c1e; --ink:#fafafa; --muted:#b0b0b8;
-  --line:#ffffff2e; --fill:#88889629; --accent:#52dfbe; --tint:#123e36;
-  --glass:#262629e6; --warning:#392b19; --amber:#ffc36a;
- }
-}
 *{box-sizing:border-box;min-width:0}
 body,figure,h1,h2,h3,p,ol,ul{margin:0}
 body{line-height:1.4;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
@@ -42,8 +35,8 @@ p,small,.release,.exercise-footer,.ex-hero-caption,.syncLine,.eyebrow{display:bl
 .syncLine,.release{text-align:center;width:100%}
 .card,.cloud-panel,.next-unit,.intro-banner,.main-content>.menu-row,.goal-card,.warning{background:var(--paper);border-radius:20px;margin-top:14px;padding:17px}
 .next-unit,.menu-row,.task-row{width:100%;gap:12px;text-align:left;letter-spacing:-.01em}
-.next-unit{padding:10px 16px 10px 12px}
-.next-unit img,.intro-banner img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
+
+.intro-banner img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
 .next-unit small{color:var(--accent);font-weight:600;margin:0;font-size:.81rem}
 .next-unit strong{font-size:1.1rem}
 .menu-row b,.task-row b,.next-unit b{color:var(--muted);margin-left:auto;flex:none}
@@ -157,3 +150,32 @@ input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px}
  .month-controls [data-today]{padding:0 2px}
  .bottom-nav{width:calc(100% - 12px);grid-template-columns:repeat(3,1fr) 1.4fr}
 }
+
+/* Helle Bildkarten */
+.banner{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:22px}
+.next-unit{display:grid;grid-template-columns:1fr auto;overflow:hidden;padding:0 0 12px;gap:10px;background:#fff}
+.next-unit .banner{grid-column:1/-1;border-radius:0}
+.next-unit span{padding-left:16px}
+.next-unit b{padding-right:18px}
+.card,.next-unit,.main-content>.menu-row{box-shadow:0 2px 10px #675e3a08}
+.encouragement{background:#e8f3e5;padding-bottom:6px}
+.encouragement small{margin:0 0 5px;color:var(--accent);font-weight:600}
+.encouragement p{font-size:1rem;color:var(--ink)}
+.encouragement button,.plan-actions button{color:var(--accent);font-weight:600}
+.subnav{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;margin-bottom:16px;gap:6px}
+.subnav strong,.subnav .back-link{background:#fff;border-radius:32px;box-shadow:0 2px 10px #403d2412;border:1px solid #53664112;display:grid;place-items:center;min-height:44px;margin:0;text-align:center;color:var(--ink)}
+.subnav strong{justify-self:center;padding:7px 20px;font-size:.95rem;line-height:1.2}
+.plan-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.plan-actions button{background:var(--tint);border-radius:24px;padding:8px 10px;flex:1 1 7rem}
+.plan-actions button:last-child,#planner fieldset+button{background:#fcece5;color:#983b27}
+.plan-note{color:var(--accent);font-weight:600;padding:8px 0}
+#planner{width:min(96vw,450px);padding:20px 12px;background:var(--paper)}
+#planner h2,#planner p{margin-left:6px}
+#planner .calendar-head{clear:both;margin:12px 0 4px}
+#planner .cal-day:disabled{opacity:.33}
+#planner .cal-day:enabled:not(.selected){color:var(--accent);font-weight:650;background:var(--tint);border:2px solid #fff}
+fieldset{border:0;padding:0 6px;margin:18px 0 0}
+legend{font-weight:600}
+fieldset label{display:flex;align-items:center;gap:12px;margin:0;border-bottom:1px solid var(--line);min-height:50px}
+fieldset input[type=radio]{width:21px;height:21px;min-height:0;margin:0;padding:0;flex:none}
+.release{padding-bottom:8px;font-size:.8rem}

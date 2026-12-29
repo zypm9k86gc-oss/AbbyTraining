@@ -28,7 +28,12 @@ function render(){
    const list=document.getElementById('historyList');
    const days=Object.keys(state.done).filter(d=>valid(d)&&state.done[d]).sort().reverse();
    const entries=events.slice().sort((a,b)=>Date.parse(b.performed_at)-Date.parse(a.performed_at));
+   const changes=Object.entries(state.schedule).sort(([a],[b])=>b.localeCompare(a));
    list.innerHTML='<h2>Trainingsverlauf</h2>'+
+     (changes.length?'<h3>Terminänderungen</h3>'+changes.map(([src,edit])=>{
+       const note=[edit.to?'Verschoben auf '+displayDate(edit.to):'',edit.reason?'Abgesagt · '+edit.reason:''].filter(Boolean).join(' · ');
+       return menuDay(src,note);
+     }).join(''):'')+
      (days.length?'<h3>Erledigte Einheiten</h3><div class="abby-shared-log">'+days.map(d=>{
        const row=cloud()?.data()?.days?.[d];
        const info=row?.imported?'Importiert':row?.actor_id&&row.performed_at&&row.performed_at!=='-infinity'?who(row.actor_id)+' · '+displayTime(row.performed_at):'';
