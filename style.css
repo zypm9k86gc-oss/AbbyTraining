@@ -215,10 +215,10 @@ html:has(.subnav){scroll-padding-top:calc(80px + env(safe-area-inset-top))}
 #photoRemove{margin-top:8px;color:#963923}
 .photo-editor [hidden]{display:none}
 
-.artwork{border-radius:14px;overflow:hidden}
-.exercise-drawing{display:block;width:104%;height:auto;margin:-1.6% -2%}
-.art-2 img{width:107%;margin:-2.3% -3.5%}
-.art-6 img,.art-8 img,.art-10 img,.art-11 img{width:102%;margin:-1%}
+.artwork{width:100%;border-radius:14px;overflow:hidden}
+.exercise-drawing{display:block;width:100%;height:auto;margin:0;transform:scale(1.025)}
+.art-2 img{transform:scale(1.035)}
+.art-6 img,.art-8 img,.art-10 img,.art-11 img{transform:none}
 .prep-subtitle{margin:-6px 0 16px;font-size:1.12rem;font-weight:600;color:var(--accent)}
 .row-status,.legend p,.sync-current{display:flex;align-items:center}
 .row-status{gap:6px;flex:none;margin-left:auto;color:var(--muted);font-size:.85rem}

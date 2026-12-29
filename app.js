@@ -197,7 +197,17 @@ function exerciseList(){
  return pageHeading(2)+'<img class="banner" src="./assets/abby-uebungen.webp" alt="Abby läuft fröhlich über eine Blumenwiese">'+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
-function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp'+([2,11].includes(ex.id)?'?v=24':'')+'" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
+// Reserve the full image area before Safari decodes the exercise card.
+const artworkSizes=[
+ [864,1080],[760,855],[483,543],[483,543],[482,543],[864,1080],
+ [482,543],[483,543],[483,543],[482,543],[760,855]
+];
+function illustration(ex){
+ const [width,height]=artworkSizes[ex.id-1];
+ const file=String(ex.id).padStart(2,"0");
+ const version=[2,11].includes(ex.id)?"?v=24":"";
+ return `<img class="exercise-drawing" width="${width}" height="${height}" loading="eager" src="./assets/uebung-${file}.webp${version}" alt="Abbys Trainingsbild zur Übung ${ex.id}: ${esc(ex.title)}">`;
+}
 function renderCalendar(){
  const next=upcoming();
  const part=state.month.split("-").map(Number),first=new Date(part[0],part[1]-1,1,12);
@@ -213,7 +223,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 26 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 27 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
