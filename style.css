@@ -145,3 +145,22 @@ body{background:#f6f3ed}
  .bottom-nav .pager{min-width:0}
  .bottom-nav .page-dots{display:none}
 }
+
+html,body,button,a,label,input,summary{touch-action:manipulation}
+.bottom-nav{justify-content:space-between}
+.bottom-nav .pager{display:none}
+#navExercises{order:0}
+#navAccount{order:1}
+#nextButton{order:2}
+.task-row{text-align:left;background:white;color:var(--forest);width:100%}
+.task-row b{margin-left:auto;font-size:22px}
+.task-row small{display:block;color:#567268;margin-top:4px;font-weight:400}
+.task-num{flex-shrink:0}
+.syncLine{border:0;background:transparent;color:#365c50;font-size:13px;padding:12px 0}
+#detail{border:0;padding:18px;border-radius:24px;width:min(94vw,540px);max-height:86dvh;background:#fffcf7;color:var(--forest);overscroll-behavior:contain}
+#detail::backdrop{background:#122d29aa}
+body:has(dialog[open]){overflow:hidden}
+.closeDetail{position:sticky;top:0;float:right;z-index:5;background:white;width:44px;height:44px}
+.remind label{display:flex;align-items:center;gap:8px;margin:12px 0}
+.remind input[type=time]{margin-left:auto;font-size:16px;max-width:45%}
+.remind input[type=checkbox]{width:20px;height:20px}

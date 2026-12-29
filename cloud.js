@@ -8,7 +8,7 @@ const QUEUE_PREFIX='abby-supabase-pending:';
 const escapeText=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const checked=()=>Object.fromEntries(Object.entries(state.done).filter(([d,v])=>valid(d)&&v===true));
 const snap=()=>({start:state.start,days:checked()});
-let before=snap(),client=null,user=null,notice='',mail='',busy=false,choice=false,paused=false,runTimer=null,authUser=null,passkeyEntries=[],passkeyListLoaded=false,groupOwner=null,groupInfo=null;
+let before=snap(),client=null,user=null,notice='',mail='',busy=false,runTimer=null,authUser=null,passkeyEntries=[],passkeyListLoaded=false,groupOwner=null,groupInfo=null;
 const loadJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')||fallback}catch{return fallback}};
 const storeJSON=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch{}};
 function config(){const built=window.ABBY_SUPABASE_CONFIG||{},local=loadJSON(CONFIG_KEY,{});return {url:(built.url||local.url||'').trim(),key:(built.publishableKey||local.key||'').trim()}}
@@ -36,109 +36,150 @@ function show(){
   if(!configured)body='<h2>☁️ Cloud verbinden</h2><p>Für die automatische Synchronisierung Projekt-URL und öffentlichen Supabase-Schlüssel eintragen.</p><form id="cloudConfig" class="abby-cloud-form"><label>Supabase-Projekt-URL<input name="url" type="url" required placeholder="https://xxxx.supabase.co"></label><label>Publishable Key<input name="key" type="text" required autocomplete="off" placeholder="sb_publishable_..."></label><button class="primary-button">Verbinden</button></form><p class="cloud-caption">Nur einen öffentlichen Publishable-/Anon-Key verwenden. Niemals einen Secret- oder Service-Role-Key.</p>';
   else if(!client)body='<h2>☁️ Cloud verbinden</h2><p>Die Verbindung ist noch nicht bereit. Offline kannst du weitertrainieren.</p><button class="secondary-button" id="cloudRetry" type="button">Erneut verbinden</button>';
   else if(!user)body='<h2>🔐 Bei AbbyTraining anmelden</h2><p>Melde dich bequem mit Face ID, Touch ID oder deinem Passkey an und synchronisiere deinen Trainingsstand.</p><button type="button" class="primary-button abby-passkey-main" id="cloudPasskeyLogin">Mit Face ID / Passkey anmelden</button><details class="abby-cloud-recovery" '+(mail?'open':'')+'><summary>Erste Anmeldung oder Zugang wiederherstellen</summary><p>Einmalig per E-Mail-Link anmelden, danach Face ID einrichten. Der Link hilft dir auch beim Gerätewechsel.</p><form class="abby-cloud-form" id="cloudEmail"><label>E-Mail-Adresse<input name="email" type="email" required autocomplete="email" placeholder="name@beispiel.de"></label><button type="submit" class="secondary-button">Anmeldelink senden</button></form>'+(mail?'<form class="abby-cloud-form" id="cloudCode"><label>Optional: Code aus der E-Mail<input name="code" inputmode="numeric" pattern="[0-9]{6,8}" maxlength="8" required autocomplete="one-time-code" placeholder="123456"></label><button type="submit" class="primary-button">Mit Code anmelden</button></form>':'')+'</details><details class="abby-cloud-recovery"><summary>Mit E-Mail und Passwort anmelden</summary><p>Jede Person verwendet die eigene E-Mail-Adresse und ein eigenes Passwort.</p><form class="abby-cloud-form" id="abbyPasswordLogin"><label>E-Mail<input type="email" name="email" required autocomplete="username"></label><label>Passwort<input type="password" name="password" required autocomplete="current-password"></label><button class="primary-button" type="submit">Anmelden</button></form><details><summary>Neues Konto erstellen</summary><form class="abby-cloud-form" id="abbyPasswordSignup"><label>E-Mail<input type="email" name="email" required></label><label>Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button class="secondary-button" type="submit">Konto erstellen</button></form></details><details><summary>Passwort vergessen?</summary><form class="abby-cloud-form" id="abbyPasswordReset"><label>E-Mail<input type="email" name="email" required></label><button class="secondary-button" type="submit">Zurücksetzlink senden</button></form></details></details>';
-  else {const q=queue(),pending=Object.keys(q.days).length+(q.start?1:0);
-    body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+(pending?'⏳ '+pending+' offen':'✓ Synchronisiert')+'</span></div><p>Angemeldet: <strong>'+escapeText(user.email||'Benutzer')+'</strong></p>';
-    if(choice)body+='<p class="abby-cloud-alert">Die lokalen Daten unterscheiden sich vom Cloud-Trainingsplan. Wähle bevorzugt den Cloud-Stand, wenn du gerade einer Gruppe beigetreten bist. Lokale Daten übernehmen kann bestehende Gruppeneinträge ändern.</p><div class="abby-cloud-actions"><button class="secondary-button" type="button" id="cloudDownload">Gemeinsamen Cloud-Stand verwenden</button><button class="secondary-button" type="button" id="cloudUpload">Lokale Daten in Cloud schreiben</button></div>';
+  else {
+    body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+escapeText(status())+'</span></div><p>Angemeldet: <strong>'+escapeText(user.email||'Benutzer')+'</strong></p>';
+    if(groupInfo?.role==='member')body+='<button class="secondary-button" id="mergePersonal">Frühere eigene Trainingstage ergänzen</button>';
+    if(Object.values(loadJSON(KEY,{}).done||{}).some(Boolean))body+='<button class="secondary-button" id="cloudUpload">Lokale Häkchen ergänzen</button>';
     body+='<section class="abby-passkey-box"><h3>🔑 Face ID und Passkeys</h3><p>Jetzt einen Passkey einrichten. Für den Notfall bleibt die E-Mail-Anmeldung erhalten. Hinterlege möglichst einen zweiten Passkey.</p><div class="abby-cloud-actions"><button class="primary-button" type="button" id="cloudRegisterPasskey">Face ID / Passkey einrichten</button><button class="secondary-button" type="button" id="cloudManagePasskeys">Passkeys verwalten</button></div>'+(passkeyListLoaded?'<div class="abby-passkey-list">'+(passkeyEntries.length?passkeyEntries.map(p=>'<div class="abby-passkey-item"><span>'+escapeText(p.friendly_name||'Passkey')+'<small> · '+escapeText(p.created_at?new Date(p.created_at).toLocaleDateString('de-DE'):'')+'</small></span><button type="button" class="secondary-button" data-passkey-remove="'+escapeText(p.id)+'">Entfernen</button></div>').join(''):'<p>Noch kein Passkey hinterlegt.</p>')+'</div>':'')+'</section>';
     body+='<details class="abby-cloud-recovery"><summary>Passwort für dieses Konto festlegen oder ändern</summary><form class="abby-cloud-form" id="abbyPasswordChange"><label>Neues Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button type="submit" class="secondary-button">Passwort speichern</button></form></details><div class="abby-cloud-actions"><button class="secondary-button" type="button" id="cloudSync">Jetzt synchronisieren</button><button class="secondary-button" type="button" id="cloudLogout">Abmelden</button></div>';
   }
   area.innerHTML=body+(notice?'<p class="abby-cloud-note" role="status">'+escapeText(notice)+'</p>':'');
   window.abbyShared?.render?.();
 }
-function localChanged(){
- if(paused){before=snap();return}
+let snapshot=null, scope='', error='', conflict='', generation=0;
+const readQueue=()=>loadJSON(scope+':changes',{});
+function write(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch{throw Error('Speicher voll. Bitte Speicherplatz freigeben.')}
+}
+function status(){
+ if(!user)return 'Nur auf diesem Gerät · Anmelden';
+ const n=scope?Object.keys(readQueue()).length:0;
+ if(error||!navigator.onLine)return 'Offline / Sync prüfen · '+n+' offen';
+ if(conflict)return 'Änderungskonflikt · Details im Konto';
+ return n?n+' Änderungen ausstehend':busy||!snapshot?'Abgleich läuft …':'✓ Synchronisiert';
+}
+function updateLine(){
+ const line=document.querySelector('#syncLine');if(line)line.textContent=status();
+}
+function view(){
+ const q=readQueue();
+ state.start=q.start?.value||snapshot?.plan.start_date||state.start;
+ state.done={};
+ for(const [d,row] of Object.entries(snapshot?.days||{}))if(row.completed)state.done[d]=true;
+ for(const [d,row] of Object.entries(q))if(valid(d))state.done[d]=row.value;
+ before=snap();
+}
+function history(date){
+ if(!scope)return '';
+ const people=snapshot?.members||[];
+ const name=id=>people.find(m=>m.member_id===id)?.display_name||(id===user?.id?'Ich':'Mitglied');
+ const day=readQueue()[date]||snapshot?.days[date];
+ const entries=(snapshot?.events||[]).filter(e=>e.training_date===date);
+ if(state.done[date]&&day)entries.unshift({actor_id:day.actor_id||user.id,performed_at:day.time||day.performed_at});
+ return entries.filter(e=>e.performed_at&&e.performed_at!=='-infinity').map(e=>'<p class="privacy-note">'+esc(e.exercise_id?EXERCISES[e.exercise_id-1]?.title:'Einheit')+' · '+esc(name(e.actor_id))+' · '+esc(new Date(e.performed_at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</p>').join('');
+}
+function enqueue(key,value,extra={}){
+ const q=readQueue();
+ q[key]={id:crypto.randomUUID(),base:(key==='start'?snapshot?.plan:snapshot?.days[key])?.revision||null,value,time:new Date().toISOString(),...extra};
+ write(scope+':changes',q);
+ updateLine();schedule();
+}
+function localChanged(imported=false){
+ if(!user)return false;
+ if(!scope){state.start=before.start;state.done={...before.days};alert('Bitte zuerst die Kontozuordnung laden.');return true}
  const now=snap();
- if(user){const q=queue();if(before.start!==now.start)q.start=now.start;
-   for(const day of new Set([...Object.keys(before.days),...Object.keys(now.days)]))
-     if(!!before.days[day]!==!!now.days[day])q.days[day]=!!now.days[day];
-   storeJSON(queueKey(),q);schedule();
+ try{
+ if(before.start!==now.start)enqueue('start',now.start);
+ for(const d of new Set([...Object.keys(before.days),...Object.keys(now.days)])){
+   if(!!before.days[d]!==!!now.days[d])enqueue(d,!!now.days[d],imported?{time:'-infinity'}:{ids:sessionFor(d)?.ids||[]});
  }
  before=now;
+ }catch(e){view();alert(e.message)}
+ return true;
 }
-// Shared cloud API is defined after group helpers.
-function apply(remote){
-  const q=user?queue():{days:{},start:null};
-  paused=true;
-  state.start=q.start||remote.settings?.start_date||state.start;
-  state.done=Object.fromEntries((remote.days||[]).filter(d=>d.completed&&valid(d.training_date)).map(d=>[d.training_date,true]));
-  for(const [date,val] of Object.entries(q.days||{}))if(valid(date)){if(val)state.done[date]=true;else delete state.done[date]}
-  save();paused=false;before=snap();render();
-}
-async function fetchRemote(){
- const [a,b]=await Promise.all([
-   client.from('abby_settings').select('start_date').eq('user_id',ownerId()).maybeSingle(),
-   client.from('abby_training_days').select('training_date,completed').eq('user_id',ownerId())
- ]);
- if(a.error)throw a.error;if(b.error)throw b.error;
- return {settings:a.data,days:b.data||[]};
-}
-async function uploadQueue(){
- let q=queue();
- if(q.start){
-  const r=await client.from('abby_settings').upsert({user_id:ownerId(),start_date:q.start},{onConflict:'user_id'});
-  if(r.error)throw r.error;q.start=null;storeJSON(queueKey(),q);
+function schedule(){clearTimeout(runTimer);runTimer=setTimeout(()=>sync(),350)}
+function setGroup(info){
+ groupInfo=info;groupOwner=info?.group_owner_id||user.id;
+ const next='abby16:'+user.id+':'+groupOwner;
+ if(scope===next)return;
+ scope=next;snapshot=loadJSON(scope,null);
+ state.start=snapshot?.plan.start_date||monday(TODAY);
+ const legacy=queue();
+ if(!localStorage.getItem(scope+':changes')){
+   write(scope+':changes',{});
+   if(valid(legacy.start))enqueue('start',legacy.start);
+   for(const [d,v] of Object.entries(legacy.days))if(valid(d))enqueue(d,!!v,{time:'-infinity'});
  }
- for(const [day,done] of Object.entries(q.days)){
-  if(valid(day)){const r=await client.from('abby_training_days').upsert({user_id:ownerId(),training_date:day,completed:!!done},{onConflict:'user_id,training_date'});if(r.error)throw r.error}
-  delete q.days[day];storeJSON(queueKey(),q);
- }
+ view();focusPlan();render();
 }
-async function sync(first=false){
- if(!user||!client||busy||choice||!navigator.onLine)return;
- busy=true;notice='Synchronisiere …';show();
+async function sync(){
+ if(!user||!client||busy)return;
+ const token=generation;
+ busy=true;updateLine();
  try{
-  const remote=await fetchRemote();
-  if(first&&Object.values(state.done).some(Boolean)&&!queue().start&&Object.keys(queue().days).length===0){
-    const local=snap();
-    const rd=Object.fromEntries(remote.days.filter(r=>r.completed).map(r=>[r.training_date,true]));
-    if(local.start!==(remote.settings?.start_date||local.start)||JSON.stringify(local.days)!==JSON.stringify(rd)){
-      choice=true;notice='Bitte wähle, welche vorhandenen Daten übernommen werden sollen.';return;
-    }
-  }
-  await uploadQueue();
-  const latest=await fetchRemote();
-  if(!latest.settings){
-    const r=await client.from('abby_settings').upsert({user_id:ownerId(),start_date:state.start},{onConflict:'user_id'});
-    if(r.error)throw r.error;
-    latest.settings={start_date:state.start};
-  }
-  apply(latest);
-  notice='Stand aktualisiert · '+new Intl.DateTimeFormat('de-DE',{hour:'2-digit',minute:'2-digit'}).format(new Date());
- }catch(err){notice='Offline oder Cloud-Fehler: '+(err.message||'Keine Verbindung')+'. Änderungen bleiben lokal gespeichert.'}
- finally{busy=false;show();if(user&&!choice){const q=queue();if(q.start||Object.keys(q.days).length)schedule()}}
-}
-function schedule(){if(runTimer)clearTimeout(runTimer);runTimer=setTimeout(()=>sync(),600)}
-async function loadGroup(){
- if(!client||!user){groupOwner=null;groupInfo=null;return}
- const r=await client.from('abby_group_members').select('group_owner_id,member_id,display_name,role').eq('member_id',user.id).maybeSingle();
- if(r.error)throw r.error;
- groupInfo=r.data||null;groupOwner=r.data?.group_owner_id||user.id;
+   if(!navigator.onLine)throw Error('Offline');
+   const m=await client.from('abby_group_members').select('group_owner_id,member_id,display_name,role').eq('member_id',user.id).maybeSingle();
+   if(token!==generation)return;
+   if(m.error)throw m.error;
+   write('abby16:member:'+user.id,m.data||{});
+   setGroup(m.data);
+   const sent=readQueue();
+   const r=await client.rpc('abby_sync',{p_owner:ownerId(),p_default:state.start,p_changes:sent});
+   if(token!==generation)return;
+   if(r.error)throw r.error;
+   const data=r.data, q=readQueue(), initial=!snapshot;
+   const changed=JSON.stringify(snapshot)!==JSON.stringify(data)||Object.keys(sent).length;
+   write(scope,data);
+   for(const [k,item] of Object.entries(sent)){
+     if(q[k]?.id===item.id)delete q[k];
+     else if(q[k]&&k==='start'&&data.plan.revision===item.id)q[k].base=item.id;
+     else if(q[k]&&data.days[k]?.revision===item.id)q[k].base=item.id;
+   }
+   write(scope+':changes',q);
+   snapshot=data;view();error='';
+   if(data.conflicts.length)conflict='Gleichzeitig geändert. Cloud-Stand übernommen für '+data.conflicts.join(', ')+'. Bitte prüfen und ggf. erneut setzen.';
+   if(initial)focusPlan();
+   if(changed&&!state.page)render();
+   const start=document.getElementById('startDate');
+   if(start&&document.activeElement!==start)start.value=state.start;
+   if(Object.keys(q).length)schedule();
+ }catch(e){if(token===generation)error=e.message||'Keine Verbindung'}
+ finally{
+   if(token===generation){
+     busy=false;notice=error||conflict||'Stand aktualisiert · '+new Date().toLocaleTimeString('de-DE');
+     if(!area.contains(document.activeElement)||!document.activeElement.matches('input,textarea'))show();
+     updateLine();
+   }
+ }
 }
 async function reloadGroup(){
- if(!user)return;
- const oldOwner=ownerId();
- await loadGroup();choice=false;
- if(oldOwner!==ownerId())before=snap();
- await sync(true);
- window.abbyShared?.onSessionChanged?.();
+ generation++;busy=false;await sync();
+ if(error)throw Error(error);
 }
 window.abbyCloud={
- onLocalSave:localChanged,
- getClient:()=>client,
- getUser:()=>user,
- getOwner:()=>ownerId(),
- getGroupInfo:()=>groupInfo,
- refreshGroup:reloadGroup
+ onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
+ getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
+ ids:d=>scope?(readQueue()[d]?.ids||snapshot?.days[d]?.exercises):null,
+ data:()=>snapshot,log:n=>{if(!scope)throw Error('Konto noch nicht geladen');enqueue('event:'+crypto.randomUUID(),n,{date:iso(new Date())})}
 };
 async function sessionChanged(s){
- const next=s?.user||null;const id=next?.id||null;const changed=id!==authUser;
- user=next;authUser=id;if(changed){choice=false;passkeyEntries=[];passkeyListLoaded=false;}
- if(!user){groupOwner=null;groupInfo=null;notice='';show();window.abbyShared?.onSessionChanged?.();return}
- if(changed){try{await loadGroup()}catch(err){notice='Gruppenzuordnung nicht verfügbar: '+(err.message||'Fehler');groupOwner=null;groupInfo=null;show();return}await sync(true)}
- else show();
- window.abbyShared?.onSessionChanged?.();
+ const next=s?.user||null;
+ if(authUser===(next?.id||null)){if(!next){show();updateLine()}return}
+ generation++;busy=false;user=next;authUser=user?.id||null;
+ scope='';snapshot=groupInfo=groupOwner=null;notice=error=conflict='';passkeyEntries=[];passkeyListLoaded=false;
+ detail.close();
+ const local=loadJSON(KEY,{});
+ state.start=valid(local.start)?monday(local.start):monday(TODAY);
+ state.done=user?{}:local.done||{};
+ before=snap();focusPlan();
+ if(user){
+   const cached=loadJSON('abby16:member:'+user.id,null);
+   if(cached)setGroup(cached.member_id?cached:null);
+ }
+ render();show();window.abbyShared?.onSessionChanged();
+ if(user)await sync();
 }
-
 function ensurePasskeySupport(){
  if(!window.isSecureContext||!window.PublicKeyCredential||!navigator.credentials)throw Error('Passkeys benötigen HTTPS und einen kompatiblen Browser, z. B. Safari auf dem iPhone.');
  if(!client||typeof client.auth.signInWithPasskey!=='function'||typeof client.auth.registerPasskey!=='function')throw Error('Die Supabase-Bibliothek unterstützt Passkeys noch nicht. Bitte die Seite aktualisieren.');
@@ -223,18 +264,28 @@ area.addEventListener('click',async e=>{
   if(b.id==='cloudManagePasskeys')await refreshPasskeys();
   if(b.dataset.passkeyRemove)await passkeyRemove(b.dataset.passkeyRemove);
   if(b.id==='cloudRetry')await connect();
-  if(b.id==='cloudSync')await sync();
-  if(b.id==='cloudLogout'){await client.auth.signOut();user=null;show()}
-  if(b.id==='cloudUpload'){
-    const q=queue();q.start=state.start;
-    for(const [date,v]of Object.entries(state.done))if(valid(date))q.days[date]=!!v;
-    storeJSON(queueKey(),q);choice=false;await sync();
+  if(b.id==='cloudSync'){conflict='';await sync()}
+  if(b.id==='cloudLogout'){
+    if(scope&&Object.keys(readQueue()).length&&!confirm('Offene Änderungen werden erst nach erneuter Anmeldung gesendet. Abmelden?'))return;
+    await window.disableAbbyPush?.();
+    const r=await client.auth.signOut({scope:'local'});if(r.error)throw r.error;await sessionChanged(null)
   }
-  if(b.id==='cloudDownload'){choice=false;await sync()}
+  if(b.id==='mergePersonal'&&snapshot&&confirm('Fehlende Häkchen aus deinem eigenen Plan in der Gruppe teilen? Der gemeinsame Starttermin bleibt erhalten.')){
+    const token=generation;
+    const r=await client.from('abby_training_days').select('training_date').eq('user_id',user.id).eq('completed',true);
+    if(token!==generation)return;
+    if(r.error)throw r.error;
+    for(const row of r.data)state.done[row.training_date]=true;
+    localChanged(true);await sync();
+  }
+  if(b.id==='cloudUpload'&&snapshot&&confirm('Fehlende Trainingstage vom Gerät in diesen Kalender übernehmen?')){
+    for(const [d,v] of Object.entries(loadJSON(KEY,{}).done||{}))if(valid(d)&&v&&!state.done[d])state.done[d]=true;
+    localChanged(true);await sync();
+  }
  }catch(err){notice='Fehler: '+(err.message||'Unbekannt');show()}
 });
-window.addEventListener('online',()=>sync());
+window.addEventListener('online',()=>client?sync():location.reload());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-setInterval(()=>{if(!document.hidden)sync()},45000);
+setInterval(()=>{if(!document.hidden)sync()},15000);
 connect();
 })();

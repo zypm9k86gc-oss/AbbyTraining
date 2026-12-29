@@ -1,3 +1,18 @@
+# AbbyTraining · v16
+
+[App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)
+
+- Der Kalender läuft ab dem bisherigen Startmontag ohne Enddatum. Auf die ersten sechs Wochen folgt eine wechselnde Auswahl am Montag, Mittwoch und Freitag. Fortgeschrittene Übungen stehen separat unter „Übungen“.
+- Gleiches Konto auf mehreren Geräten verwenden oder unter „Anmeldung“ eine Gruppe für zwei getrennte Konten erstellen. Den einmaligen Einladungscode auf dem zweiten Gerät mit eigenem Konto einlösen. Frühere eigene Tage bei Bedarf ausdrücklich ergänzen.
+- Das Häkchen speichert die Einheit, das Detailfenster eine einzelne Übung. Für neue Einträge stammen Datum und Uhrzeit vom Gerät. Importierte Häkchen haben keine verlässliche Ausführungszeit.
+- Änderungen werden pro Konto und Plan lokal vorgemerkt. Supabase gleicht beim Öffnen, nach Änderungen, bei erneuter Verbindung und im Vordergrund alle 15 Sekunden ab. Bei widersprüchlichen Revisionen bleibt der bestätigte Cloud-Stand erhalten. Im Konto prüfen und bei Bedarf erneut ändern.
+- JSON exportiert auch Protokolldaten. Beim Laden werden nur Start und Kalenderhäkchen übernommen.
+- Unter „Anmeldung“ bis zu zwei Zeiten pro Gerät wählen, speichern und Mitteilungen erlauben. Auf dem iPhone vom Home-Bildschirm öffnen. Der Versand läuft nach Berliner Zeit für offene Trainingstage. Zum Abschalten beide Häkchen entfernen und speichern.
+- Supabase für v16 wurde aktualisiert. Die SQL-Datei unter supabase dokumentiert die Änderungen für bestehende v15-Installationen. Der Worker unter supabase/functions wird separat veröffentlicht. Keine privaten Schlüssel in der App hinterlegen.
+- Test der Clientlogik mit zwei simulierten Geräten über `node tests/sync.cjs` (Node 22+).
+
+## Archiv bis v15
+
 # AbbyTraining – Trainingsplan für Abby
 
 iPhone-taugliche Web-App mit 6-Wochen-Kalender, 11 Übungen, Abbys Bildern, Wischsteuerung und optionaler Supabase-Cloud-Synchronisierung.

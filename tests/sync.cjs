@@ -1,0 +1,41 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
+const wait=ms=>new Promise(r=>setTimeout(r,ms))
+let server={plan:{start_date:'2026-01-05',revision:'v1'},days:{},members:[],events:[],conflicts:[]}
+function device(){
+ const nodes={}, noop=()=>{}, map=new Map()
+ const element=()=>({addEventListener:noop,setAttribute:noop,append:noop,contains:()=>false,querySelector:()=>null,close:noop,before:noop,appendChild:noop,insertAdjacentHTML:noop,dataset:{}})
+ const x={Date,Promise,console,crypto:global.crypto,URL,location:{protocol:'http:'},document:{...element(),getElementById:id=>nodes[id]??=element(),createElement:element},navigator:{onLine:true},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},setTimeout,clearTimeout,setInterval:noop,addEventListener:noop,scrollTo:noop}
+ x.window=x
+ x.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}}),onAuthStateChange:noop},from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null})}),rpc:async(n,args)=>{
+ for(const [k,v] of Object.entries(args.p_changes)){
+ if(k.startsWith('event:'))server.events.push({exercise_id:v.value,performed_at:v.time,training_date:v.date})
+ else server.days[k]={completed:v.value,revision:v.id,actor_id:'me',performed_at:v.time,exercises:v.ids}
+ }
+ const data=structuredClone(server);await wait(100);return {data}
+ }})}
+ const c=vm.createContext(x)
+ const run=s=>vm.runInContext(s,c)
+ for(let file of ['supabase-config.js','app.js','cloud.js','reminders.js','shared.js'])run(fs.readFileSync(file,'utf8'))
+ return run
+}
+;(async()=>{
+ let a=device(),b=device()
+ await wait(170)
+ assert(a('abbyCloud.data()'))
+ for(let i=1;i<=12;i++)assert(a('renderExercise('+i+')').includes('Dosierung'))
+ assert(a('sessionFor("2036-01-07").ids.length')===3)
+ a('go(2);go(3);go(0);abbyCloud.log(12);state.done["2026-12-07"]=true;save()')
+ b('state.done["2026-12-09"]=true;save()')
+ await wait(375)
+ a('state.done["2026-12-11"]=true;save()')
+ await wait(600)
+ await b('abbyCloud.refreshGroup()')
+ assert.equal(b('Object.keys(state.done).length'),3)
+ assert.equal(server.events.length,1)
+ b('navigator.onLine=false;state.done["2026-12-11"]=false;save()')
+ await wait(500);assert(server.days['2026-12-11'].completed)
+ await b('navigator.onLine=true;abbyCloud.refreshGroup()')
+ await a('abbyCloud.refreshGroup()')
+ assert(!a('state.done["2026-12-11"]'))
+ console.log('PASS')
+})()
