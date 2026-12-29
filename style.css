@@ -203,3 +203,8 @@ body:has(dialog[open]){overflow:hidden}
 #infoTitle{margin:6px 0 16px;font-size:21px;overflow-wrap:anywhere}
 #infoText p{font-size:15px;line-height:1.55;color:#42584b}
 #infoText p:last-child{margin-bottom:2px}
+
+#backupVersions:not(:empty){display:grid;gap:10px;margin-top:20px}
+#backupVersions label{font-size:14px;font-weight:600}
+#backupChoice{width:100%;min-width:0;font:inherit;color:var(--forest);background:white;border:1px solid var(--line);border-radius:12px;padding:12px}
+#cloudUpload{white-space:normal;height:auto}

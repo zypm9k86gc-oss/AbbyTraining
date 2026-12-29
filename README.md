@@ -1,3 +1,13 @@
+# AbbyTraining · Version 19 · 29.12.2026
+
+[App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)
+
+Unter Einstellungen → Datensicherung können angemeldete Personen den synchronisierten Plan sofort sichern und frühere Stände herunterladen. Supabase prüft ihn alle 15 Minuten und bewahrt die letzten 30 unterschiedlichen Stände auf. Die Sicherungen liegen in einer separaten Tabelle im selben Projekt. Der lokale JSON-Export bleibt verfügbar.
+
+Die Sicherung enthält Startdatum, Trainingstage und Übungsprotokolle. Beim Laden der JSON-Datei werden nach Bestätigung nur Startdatum und Kalenderhäkchen übernommen. Vor der Anmeldung lokal gespeicherte Trainings lassen sich unter Einstellungen → Mit Cloud verbunden übernehmen.
+
+## Archiv bis v18
+
 # AbbyTraining · Version 18 · 29.12.2026
 
 [App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)

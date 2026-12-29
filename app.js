@@ -84,7 +84,7 @@ function renderCalendar(){
  '<div class="hero-card"><div class="hero-copy"><strong>'+esc(fmt(next))+'</strong><button class="secondary-button" data-unit="'+next+'">Nächste Einheit →</button></div><img class="hero-dog" src="./assets/abby-portrait.webp" alt="Abby"></div>'+
  '<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+
  '<div class="section-row"><h2>Trainingskalender</h2></div><div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
- dayCard(true)+'<footer class="release">AbbyTraining · Version 18 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+ dayCard(true)+'<footer class="release">AbbyTraining · Version 19 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -124,10 +124,51 @@ function renderExercise(n){
  '<div class="warning"><strong>'+(e.level==="Fortgeschritten"?"Nur unter fachlicher Anleitung":"Worauf du achten solltest")+'</strong>'+esc(e.tip)+'</div>'+
  '<p class="exercise-footer">Die Angaben sind allgemeine Orientierungswerte und ersetzen keine individuelle physiotherapeutische Anleitung.</p>';
 }
+function downloadTraining(data,name){
+ const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
 function renderAccountTools(){
- return '<section class="account-data-tools" aria-label="Verwaltung des Trainingsplans">'+
- '<div class="card account-backup-card"><h2>Sichern & Wiederherstellen</h2><div class="backups"><button class="secondary-button" type="button" id="exportButton">Fortschritt sichern</button><button class="secondary-button" type="button" id="importButton">Sicherung laden</button></div></div>'+
- '</section>';
+ const cloud=window.abbyCloud?.getUser()?
+  `<p id="backupMessage" role="status">Cloud-Sicherungen werden geladen …</p>
+  <button class="primary-button" id="saveCloud">Jetzt in der Cloud sichern</button>
+  <div id="backupVersions"></div>`:menu(7,"Für Cloud-Sicherung anmelden");
+ return `<section class="account-data-tools" aria-label="Verwaltung des Trainingsplans">
+ <div class="card info-card account-backup-card"><h2>Cloud-Sicherung</h2>${cloud}</div>
+ <div class="card info-card account-backup-card"><h2>Lokale Datei</h2><div class="backups">
+ <button class="secondary-button" type="button" id="exportButton">Fortschritt sichern</button>
+ <button class="secondary-button" type="button" id="importButton">Sicherung laden</button></div></div></section>`;
+}
+async function cloudBackup(action){
+ const msg=main.querySelector("#backupMessage");
+ if(!msg)return;
+ const list=document.getElementById("backupVersions");
+ const save=document.getElementById("saveCloud");
+ const choice=document.getElementById("backupChoice");
+ const download=document.getElementById("downloadCloud");
+ const id=action==="downloadCloud"?choice?.value:null;
+ const write=action==="saveCloud";
+ save.disabled=true;
+ if(download)download.disabled=true;
+ if(choice)choice.disabled=true;
+ msg.textContent=id?"Sicherung wird geladen …":write?"Trainingsdaten werden abgeglichen und gesichert …":"Cloud-Sicherungen werden geladen …";
+ try{
+   const data=await window.abbyCloud.backups(write,id);
+   if(!msg.isConnected)return;
+   if(id){
+     downloadTraining(data,"abby-training-"+choice.selectedOptions[0].dataset.date+".json");
+     msg.textContent="Download gestartet.";
+     return;
+   }
+   const date=t=>new Date(t).toLocaleString("de-DE",{dateStyle:"medium",timeStyle:"medium"});
+   msg.textContent=data.length?(write?"Aktueller Stand gesichert · ":"Letzte Sicherung · ")+date(data[0].saved_at):"Noch keine Cloud-Sicherung vorhanden.";
+   list.innerHTML=data.length?`<label for="backupChoice">Gesicherter Stand</label>
+    <select id="backupChoice">${data.map(item=>`<option value="${esc(item.id)}" data-date="${esc(item.saved_at.slice(0,19).replaceAll(':','-'))}">${esc(date(item.saved_at))}</option>`).join("")}</select>
+    <button class="secondary-button" id="downloadCloud">Sicherung herunterladen</button>`:"";
+ }catch(e){msg.textContent="Cloud-Sicherung · "+e.message}
+ finally{save.disabled=false;if(download)download.disabled=false;if(choice)choice.disabled=false}
 }
 const pages=[
  ["Kalender"],["Vorbereitung & Sicherheit",2],["Übungen"],null,
@@ -144,7 +185,7 @@ const helpText={
  6:["Erinnerungen gelten montags, mittwochs und freitags für offene Einheiten. Alle Uhrzeiten beziehen sich auf Berlin.","Melde dich an und öffne die App auf dem iPhone vom Home-Bildschirm. Wähle bis zu zwei Zeiten, speichere sie und erlaube Mitteilungen.","Zum Abschalten entferne beide Häkchen und speichere erneut."],
  7:["Melde dich mit einem vorhandenen Passkey oder mit E-Mail und Passwort an. Für die erste Anmeldung oder die Wiederherstellung kannst du einen E-Mail-Link anfordern.","Ohne Anmeldung bleiben die Daten auf diesem Gerät. Mit Anmeldung wird dein Trainingsstand synchronisiert."],
  8:["Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Eine Person erstellt die Trainingsgruppe und gibt den Einladungscode an die zweite weiter. Diese wählt „Ich habe bereits einen Einladungscode“.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
- 9:["„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung nur Startdatum und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
+ 9:["Alle 15 Minuten sichert die Cloud geänderte Trainingspläne. Die letzten 30 unterschiedlichen Stände bleiben pro Plan verfügbar. Bei einem gemeinsamen Kalender können beide Personen sie abrufen.","Offline erfasste Änderungen werden nach dem nächsten erfolgreichen Abgleich berücksichtigt. Trainings aus der Zeit vor der Anmeldung kannst du unter Einstellungen → Mit Cloud verbunden in den Kalender übernehmen.","Wähle einen Stand aus, lade ihn herunter und öffne die Datei über „Sicherung laden“.","„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung nur Startdatum und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
  10:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Markiere die Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der jeweiligen Anleitung zusätzlich protokollieren.","An einem Ruhetag ist ein entspannter Spaziergang ausreichend."],
  11:["Öffne den Anmeldelink in deiner E-Mail oder gib den zugesandten Code ein. Danach kannst du Face ID einrichten."],
  12:["Jede Person meldet sich mit ihrer eigenen E-Mail-Adresse und ihrem eigenen Passwort an."],
@@ -207,7 +248,7 @@ if(window.history){
 }
 function parentPage(){
  const from=window.history?.state?.from;
- if((state.page===10&&from===4)||(state.page===7&&[0,8].includes(from)))return from;
+ if((state.page===10&&from===4)||(state.page===7&&[0,8,9].includes(from)))return from;
  return pages[state.page][1];
 }
 function step(dir){
@@ -225,6 +266,7 @@ function render(){
  panel.hidden=![7,8,11,12,13,14,15,16,17].includes(p)||([8,16].includes(p)&&!window.abbyCloud?.getUser());
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
+ if(p===9)cloudBackup();
  let tab=p;
  while(pages[tab][1]!==undefined)tab=pages[tab][1];
  document.getElementById("topPill").textContent=pages[tab][0];
@@ -250,7 +292,12 @@ document.addEventListener("click",e=>{
  if(b.dataset.unit||b.dataset.day){selectDate(b.dataset.unit||b.dataset.day);go(10);return}
  if(b.dataset.date){selectDate(b.dataset.date);render();return}
  if(b.dataset.toggle){const v=b.dataset.toggle;if(!sessionFor(v)&&!state.done[v])return;if(v>TODAY){alert("Diese Einheit liegt noch in der Zukunft.");return}state.done[v]=!state.done[v];save();render();return}
- if(b.id==="exportButton"){const blob=new Blob([JSON.stringify({version:1,history:window.abbyCloud?.data()?.events||[],records:window.abbyCloud?.data()?.days||{},start:state.start,selected:state.selected,done:state.done},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="abby-training-fortschritt.json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+ if(["saveCloud","downloadCloud"].includes(b.id)){cloudBackup(b.id);return}
+ if(b.id==="exportButton"){
+   const data=window.abbyCloud?.data();
+   downloadTraining({version:1,history:data?.events||[],records:data?.days||{},start:state.start,selected:state.selected,done:state.done},"abby-training-fortschritt.json");
+   return;
+ }
  if(b.id==="importButton"){document.getElementById("importInput").click();return}
 });
 document.addEventListener("change",e=>{

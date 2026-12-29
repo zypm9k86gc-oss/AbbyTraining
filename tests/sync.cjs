@@ -7,6 +7,11 @@ function device(signed=true){
  const x={Date,Promise,console,crypto:global.crypto,URL,location:{protocol:'http:'},document:{...element(),getElementById:id=>nodes[id]??=element(),createElement:element},navigator:{onLine:true},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},setTimeout,clearTimeout,setInterval:noop,addEventListener:noop,scrollTo:noop}
  x.window=x
  x.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:signed?{user:{id:'me'}}:null}}),onAuthStateChange:noop},from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null})}),rpc:async(n,args)=>{
+ if(n==='abby_backups'){
+   assert.equal(args.p_owner,'me')
+   if(args.p_id)return {data:{version:1,records:server.days,history:server.events}}
+   return {data:[{id:'copy',saved_at:'2026-12-29T11:00:00Z'}]}
+ }
  for(const [k,v] of Object.entries(args.p_changes)){
  if(k.startsWith('event:'))server.events.push({exercise_id:v.value,performed_at:v.time,training_date:v.date})
  else server.days[k]={completed:v.value,revision:v.id,actor_id:'me',performed_at:v.time,exercises:v.ids}
@@ -62,5 +67,15 @@ function device(signed=true){
  await b('navigator.onLine=true;abbyCloud.refreshGroup()')
  await a('abbyCloud.refreshGroup()')
  assert(!a('state.done["2026-12-11"]'))
+ assert(a('go(9);main.innerHTML').includes('Jetzt in der Cloud sichern'))
+ assert(guest('go(9);main.innerHTML').includes('Für Cloud-Sicherung anmelden'))
+ await assert.rejects(guest('abbyCloud.backups(true)'),/anmelden/)
+ const copies=await a('abbyCloud.backups(true)')
+ assert.equal(copies[0].id,'copy')
+ const backup=await b('abbyCloud.backups(false,"copy")')
+ assert.equal(backup.history.length,1)
+ assert(backup.records['2026-12-07'].completed)
+ await assert.rejects(b('navigator.onLine=false;abbyCloud.backups(true)'),/Offline/)
+ assert(a(`localStorage.setItem(KEY,JSON.stringify({done:{"2026-01-05":true}}));go(7);document.getElementById("cloudPanel").innerHTML`).includes('Lokal gespeicherte Trainings in Kalender übernehmen'))
  console.log('PASS')
 })()

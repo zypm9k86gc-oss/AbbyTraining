@@ -50,7 +50,7 @@ function show(){
   else {
     body='<div class="abby-cloud-head"><h2>☁️ Cloud verbunden</h2><span class="abby-cloud-state">'+escapeText(status())+'</span></div><p>Angemeldet: <strong>'+escapeText(user.email||'Benutzer')+'</strong></p>';
     if(groupInfo?.role==='member')body+='<button class="secondary-button" id="mergePersonal">Frühere eigene Trainingstage ergänzen</button>';
-    if(Object.values(loadJSON(KEY,{}).done||{}).some(Boolean))body+='<button class="secondary-button" id="cloudUpload">Lokale Häkchen ergänzen</button>';
+    if(Object.values(loadJSON(KEY,{}).done||{}).some(Boolean))body+='<button class="secondary-button" id="cloudUpload">Lokal gespeicherte Trainings in Kalender übernehmen</button>';
     if(state.page===17){
       body='<section class="abby-passkey-box"><h3>🔑 Face ID und Passkeys</h3><div class="abby-cloud-actions"><button class="primary-button" type="button" id="cloudRegisterPasskey">Face ID / Passkey einrichten</button><button class="secondary-button" type="button" id="cloudManagePasskeys">Passkeys verwalten</button></div>'+(passkeyListLoaded?'<div class="abby-passkey-list">'+(passkeyEntries.length?passkeyEntries.map(p=>'<div class="abby-passkey-item"><span>'+escapeText(p.friendly_name||'Passkey')+'<small> · '+escapeText(p.created_at?new Date(p.created_at).toLocaleDateString('de-DE'):'')+'</small></span><button type="button" class="secondary-button" data-passkey-remove="'+escapeText(p.id)+'">Entfernen</button></div>').join(''):'<p>Noch kein Passkey hinterlegt.</p>')+'</div>':'')+'</section>';
     }else if(state.page===15)body='<form class="abby-cloud-form" id="abbyPasswordChange"><label>Neues Passwort (mindestens 12 Zeichen)<input type="password" name="password" required minlength="12" autocomplete="new-password"></label><button type="submit" class="secondary-button">Passwort speichern</button></form>';
@@ -170,7 +170,25 @@ async function reloadGroup(){
  generation++;busy=false;await sync();
  if(error)throw Error(error);
 }
-window.abbyCloud={
+async function backups(saveNow=false,id=null){
+ const account=user?.id,owner=ownerId(),key=scope;
+ if(!account||!client||!key)throw Error('Bitte anmelden und zuerst synchronisieren.');
+ if(!navigator.onLine)throw Error('Offline. Bitte erneut versuchen, sobald du online bist.');
+ const current=()=>account===user?.id&&key===scope&&owner===ownerId();
+ if(saveNow){
+   if(busy)throw Error('Abgleich läuft. Bitte gleich erneut versuchen.');
+   await sync();
+   if(!current()||error||!snapshot||Object.keys(readQueue()).length)
+     throw Error(error||'Abgleich noch nicht abgeschlossen. Bitte erneut versuchen.');
+   if(snapshot.conflicts?.length)throw Error('Konflikt beim Abgleich. Bitte den Kalender prüfen.');
+ }
+ const r=await client.rpc('abby_backups',{p_owner:owner,p_save:saveNow,p_id:id});
+ if(!current())throw Error('Der Trainingsplan hat gewechselt.');
+ if(r.error)throw r.error;
+ if(!r.data)throw Error('Sicherung nicht mehr verfügbar. Bitte neu laden.');
+ return r.data;
+}
+window.abbyCloud={backups,
  show,onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
  getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
  ids:d=>scope?(readQueue()[d]?.ids||snapshot?.days[d]?.exercises):null,
@@ -293,7 +311,9 @@ area.addEventListener('click',async e=>{
     for(const row of r.data)state.done[row.training_date]=true;
     localChanged(true);await sync();
   }
-  if(b.id==='cloudUpload'&&snapshot&&confirm('Fehlende Trainingstage vom Gerät in diesen Kalender übernehmen?')){
+  if(b.id==='cloudUpload'){
+    if(!snapshot)throw Error('Bitte zuerst synchronisieren.');
+    if(!confirm('Fehlende lokal gespeicherte Trainings in diesen Kalender übernehmen? Bereits eingetragene Trainings bleiben erhalten.'))return;
     for(const [d,v] of Object.entries(loadJSON(KEY,{}).done||{}))if(valid(d)&&v&&!state.done[d])state.done[d]=true;
     localChanged(true);await sync();
   }
