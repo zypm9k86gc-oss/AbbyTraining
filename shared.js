@@ -40,13 +40,11 @@ function render(){
  const m=membership();
  let html='<h3>🐾 Gemeinsamer Abby-Trainingsplan</h3>';
  if(!m){
-   html+='<p>Du kannst deinen Trainingsstand mit einem zweiten, getrennten Konto teilen. Beide Personen melden sich mit ihrer eigenen E-Mail-Adresse und ihrem eigenen Passwort an.</p>';
    html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Name (wird im Protokoll angezeigt)<input name="displayName" required maxlength="50" placeholder="z. B. Alex" autocomplete="nickname"></label><button type="submit" class="primary-button">Trainingsgruppe erstellen und Einladungscode anzeigen</button></form>';
    html+=menu(16,'Ich habe bereits einen Einladungscode');
    if(state.page===16)html='<form id="abbyJoinInvite" class="abby-cloud-form"><label>Dein Name<input name="displayName" maxlength="50" required placeholder="z. B. Sam"></label><label>Einladungscode<input name="token" maxlength="64" minlength="64" autocapitalize="off" spellcheck="false" required placeholder="Code vom ersten Handy"></label><button type="submit" class="primary-button">Gemeinsamer Gruppe beitreten</button></form>';
 
  }else{
-   html+='<p>Ihr verwendet einen gemeinsamen Trainingskalender. Trainingseinträge enthalten das genaue Datum, die Uhrzeit und die ausführende Person.</p>';
    html+='<div class="abby-shared-people"><strong>Mitglieder:</strong> '+(members.length?members.map(m=>esc(m.display_name)+(m.role==='owner'?' (Verwaltung)':'')).join(' · '):'Wird geladen …')+'</div>';
    if(m.role==='owner'){
      if(members.length<2)html+='<form id="abbyMakeInvite" class="abby-cloud-form"><label>Dein Anzeigename<input name="displayName" maxlength="50" required value="'+esc(m.display_name)+'"></label><button class="secondary-button" type="submit">Neuen Einladungscode erzeugen (48 Stunden gültig)</button></form>';

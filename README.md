@@ -1,3 +1,13 @@
+# AbbyTraining · Version 18 · 29.12.2026
+
+[App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)
+
+- Kalender, Übungen, Historie und Einstellungen sind direkt über die untere Leiste und per Wischgeste erreichbar.
+- Anmeldung und Cloud-Verwaltung liegen unter Einstellungen. Das eingekreiste i zeigt die Hinweise zur aktuellen Seite.
+- Bei Übung 12 bleiben beide Vorderpfoten auf dem Podest. Bild und Anleitung zeigen das Führen mit Leckerlis in beide Richtungen.
+
+## Archiv bis v17
+
 # AbbyTraining · Version 17 · 29.12.2026
 
 [App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)

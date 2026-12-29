@@ -4,10 +4,10 @@ const saved=()=>JSON.parse(localStorage.getItem(key())||'{}');
 window.reminderForm=()=>{
  const pref=saved();
  return `<section class="card info-card remind"><h2>Trainingserinnerungen</h2>
- <p>Montag, Mittwoch und Freitag, solange das Training offen ist. Uhrzeiten gelten für Berlin. Auf dem iPhone die App vom Home-Bildschirm öffnen.</p>
+ 
  <form id="reminderForm">${['18:00','18:55'].map((time,i)=>`<label><input type="checkbox" name="active${i}" ${pref.times?.[i]?'checked':''}>Zeit ${i+1}<input type="time" required name="time${i}" value="${esc(pref.times?.[i]||time)}"></label>`).join('')}
  <button class="primary-button">Auf diesem Gerät speichern</button>
- <p role="status">${pref.endpoint?'Auf diesem Gerät eingerichtet. Zum Abschalten beide Häkchen entfernen und speichern.':'Für Push bitte anmelden und gewünschte Zeiten auswählen.'}</p></form></section>`;
+ <p role="status">${pref.endpoint?'Auf diesem Gerät eingerichtet.':'Erinnerungen inaktiv.'}</p></form></section>`;
 };
 window.disableAbbyPush=async()=>{
  const p=saved();

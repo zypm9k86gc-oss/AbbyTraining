@@ -3,7 +3,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms))
 let server={plan:{start_date:'2026-01-05',revision:'v1'},days:{},members:[],events:[],conflicts:[]}
 function device(signed=true){
  const nodes={}, noop=()=>{}, map=new Map()
- const element=()=>({addEventListener:noop,setAttribute:noop,append:noop,contains:()=>false,querySelector:()=>null,close:noop,before:noop,appendChild:noop,insertAdjacentHTML:noop,dataset:{}})
+ const element=()=>({addEventListener:noop,setAttribute:noop,append:noop,contains:()=>false,querySelector:()=>null,showModal:noop,close:noop,before:noop,appendChild:noop,insertAdjacentHTML:noop,dataset:{}})
  const x={Date,Promise,console,crypto:global.crypto,URL,location:{protocol:'http:'},document:{...element(),getElementById:id=>nodes[id]??=element(),createElement:element},navigator:{onLine:true},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},setTimeout,clearTimeout,setInterval:noop,addEventListener:noop,scrollTo:noop}
  x.window=x
  x.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:signed?{user:{id:'me'}}:null}}),onAuthStateChange:noop},from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null})}),rpc:async(n,args)=>{
@@ -30,8 +30,16 @@ function device(signed=true){
  assert(a('go(0);main.innerHTML').includes('29.12.2026'))
  assert(a('selectDate(upcoming());go(10);main.innerHTML').includes('data-exercise'))
  assert(a(`go(2);main.innerHTML.indexOf('data-go="1"')<main.innerHTML.indexOf('data-exercise')`))
- assert(a('renderExercise(12)').includes('uebung-12.webp'))
- for(const [page,label] of [[3,'Historie'],[5,'Mit Cloud verbunden'],[6,'reminderForm'],[8,'startDate'],[9,'exportButton']]){
+ assert(a('renderExercise(12)').includes('uebung-12.webp?v=18'))
+ assert(a('renderExercise(12)').includes('Beide Vorderpfoten bleiben'))
+ assert.equal(a('go(0);step(1);state.page'),2)
+ assert.equal(a('step(1);state.page'),4)
+ assert.equal(a('step(1);state.page'),5)
+ assert.equal(a('step(-1);state.page'),4)
+ assert(a('Object.keys(helpText).every(p=>{go(+p);openInfo(+p);return main.innerHTML.includes("data-info=")&&document.getElementById("infoText").innerHTML.length>20})'))
+ assert(!a('go(2);main.innerHTML').includes('data-info='))
+ assert(!a('renderExercise(12)').includes('data-info='))
+ for(const [page,label] of [[4,'Historie'],[5,'Mit Cloud verbunden'],[6,'reminderForm'],[8,'startDate'],[9,'exportButton']]){
    assert(a('go('+page+');main.innerHTML').includes(label))
  }
  for(const [page,form] of [[7,'cloudSync'],[15,'abbyPasswordChange'],[17,'cloudManagePasskeys']]){
@@ -39,7 +47,7 @@ function device(signed=true){
  }
  for(let i=1;i<=12;i++)assert(a('renderExercise('+i+')').includes('Dosierung'))
  assert(a('sessionFor("2036-01-07").ids.length')===3)
- a('go(2);go(3);go(0);abbyCloud.log(12);state.done["2026-12-07"]=true;save()')
+ a('go(2);go(4);go(5);go(0);abbyCloud.log(12);state.done["2026-12-07"]=true;save()')
  b('state.done["2026-12-09"]=true;save()')
  await wait(375)
  a('state.done["2026-12-11"]=true;save()')
@@ -48,7 +56,7 @@ function device(signed=true){
  assert.equal(b('Object.keys(state.done).length'),3)
  assert.equal(server.events.length,1)
  const log=b('go(4);document.getElementById("historyList").innerHTML')
- assert(log.includes('Vorderpfote erhöht')&&log.includes('2026-12-07'))
+ assert(log.includes('Vorderpfoten erhöht')&&log.includes('2026-12-07'))
  b('navigator.onLine=false;state.done["2026-12-11"]=false;save()')
  await wait(500);assert(server.days['2026-12-11'].completed)
  await b('navigator.onLine=true;abbyCloud.refreshGroup()')
