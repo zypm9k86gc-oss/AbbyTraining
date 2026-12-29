@@ -72,7 +72,14 @@ function status(){
  if(conflict)return 'Änderungskonflikt · Details im Konto';
  return n?n+' Änderungen ausstehend':busy||!snapshot?'Abgleich läuft …':'✓ Synchronisiert';
 }
+function syncState(){
+ if(!user||conflict)return 'failed';
+ if(!navigator.onLine)return pending()?'pending':'failed';
+ if(error&&!busy)return 'failed';
+ return pending()||!snapshot||error?'pending':'synced';
+}
 function updateLine(){
+ updateSyncIcon();
  const line=document.querySelector('#syncLine');if(line){const next=status();if(line.textContent!==next)line.textContent=next}
 }
 function view(){
@@ -223,7 +230,7 @@ async function backups(saveNow=false,id=null){
  if(!r.data)throw Error('Sicherung nicht mehr verfügbar. Bitte neu laden.');
  return r.data;
 }
-window.abbyCloud={backups,
+window.abbyCloud={backups,syncState,
  show,checkView:()=>resume(30000),onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
  getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
  personalDays(){

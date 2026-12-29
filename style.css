@@ -22,7 +22,7 @@ html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 h1{font-size:2rem;line-height:1.12;letter-spacing:-.035em;margin:4px 0 18px}
 h2,.day-head strong,.intro-copy strong{font-size:1.24rem;line-height:1.24;letter-spacing:-.02em}
 h3{font-size:1rem;margin:14px 0 6px}
-p,small,.release,.exercise-footer,.ex-hero-caption,.syncLine,.eyebrow{display:block;color:var(--muted);font-size:.875rem;margin-top:6px}
+p,small,.release,.ex-hero-caption,.syncLine,.eyebrow{display:block;color:var(--muted);font-size:.875rem;margin-top:6px}
 .title-row,.calendar-head,.month-controls,.menu-row,.task-row,.next-unit,.intro-banner,.step,.how-many,.motion-guide,.back-link,.remind label{display:flex;align-items:center}
 .title-row,.calendar-head,.remind label{justify-content:space-between;gap:6px}
 .title-row{margin-bottom:14px}
@@ -102,7 +102,8 @@ dialog::backdrop{background:#0006}
 .badge-row,.backups,.abby-cloud-actions{display:flex;gap:8px;flex-wrap:wrap}
 .chip,.abby-cloud-state{font-size:.82rem;padding:5px 11px;background:var(--tint);color:var(--accent);border-radius:20px}
 .chip.blue{background:var(--fill);color:var(--muted)}
-.ex-hero{padding:0;overflow:hidden}
+.ex-hero{padding:12px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.ex-hero .exercise-drawing{border:1px solid var(--line);border-radius:14px}
 .exercise-drawing{display:block;width:100%;max-height:380px;object-fit:contain;background:#fffdf8}
 .ex-hero-caption{padding:6px 15px 14px;font-size:.8rem}
 .motion-guide,.intro-banner,.how-many,.step{gap:12px}
@@ -190,9 +191,9 @@ fieldset input[type=radio]{width:21px;height:21px;min-height:0;margin:0;padding:
 .profile-data>div{padding:10px 0;border-bottom:1px solid var(--line)}
 .profile-data dt{font-size:.84rem;color:var(--muted)}
 .profile-data dd{margin:3px 0 0;font-weight:550}
-#infoText .profile-note{font-size:.84rem;color:var(--muted)}
-#infoText summary{cursor:pointer;color:var(--accent);font-weight:550;padding:10px 0}
-#infoText ul{line-height:1.75;padding-left:22px}
+.profile-details .profile-note{font-size:.84rem;color:var(--muted)}
+.profile-details summary{cursor:pointer;color:var(--accent);font-weight:550;padding:10px 0}
+.profile-details ul{line-height:1.75;padding-left:22px}
 .question{margin:0 0 18px;background:var(--warning)}
 .question p{color:var(--ink);font-size:1rem}
 @media(max-width:390px){.title-row h1{font-size:1.75rem}}
@@ -206,14 +207,17 @@ fieldset input[type=radio]{width:21px;height:21px;min-height:0;margin:0;padding:
 }
 .app-frame:has(.subnav){padding-top:8px}
 html:has(.subnav){scroll-padding-top:calc(80px + env(safe-area-inset-top))}
-.ex-hero .warning{margin:0;border-radius:0;font-size:1rem}
+.ex-hero .warning{margin:0;border-radius:14px;font-size:1rem}
 .abby-exercise-tracking .title-row{margin-bottom:0}
 .abby-exercise-tracking h2{flex:1}
 .photo-preview,.profile-button span{overflow:hidden}
 .photo-preview img,.profile-button img{display:block;width:100%;height:100%;object-fit:cover}
 .photo-editor{text-align:center}
 .photo-preview{display:grid;place-items:center;aspect-ratio:1;width:144px;margin:6px auto 16px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:2.5rem;font-weight:600}
-.profile-edit{display:flex;align-items:center;gap:12px;width:100%;color:var(--accent);text-align:left;padding:10px 0}
-.profile-edit .photo-preview{width:54px;margin:0;font-size:1.1rem;flex:none}
 #photoRemove{margin-top:8px;color:#963923}
 .photo-editor [hidden]{display:none}
+
+#syncIcon{margin-left:auto;display:grid;place-items:center;flex:none;width:26px;height:26px;font:bold 18px/1 system-ui;border-radius:50%;background:var(--warning)}
+#syncIcon[data-state="synced"]{background:#dbf6e5;color:#087139}
+#syncIcon[data-state="failed"]{background:#ffe5e5;color:#b11d26}
+#syncIcon+b{margin-left:0}

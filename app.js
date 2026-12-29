@@ -213,7 +213,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 24 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 25 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -246,8 +246,7 @@ function renderExercise(n){
  '<div class="goal-card"><span class="goal-label">Ziel der Übung</span>'+esc(e.goal)+'</div>'+
  '<div class="card info-card"><h2>Schritt für Schritt</h2><ol class="steps">'+e.steps.map((s,i)=>'<li class="step"><span class="step-num">'+(i+1)+'</span><p>'+esc(s)+'</p></li>').join("")+'</ol></div>'+
  '<div class="card how-many"><span class="emoji">⏱</span><div><strong>Wiederholung</strong><p>'+esc(e.dose)+'</p></div></div>'+
- '<div id="abbyExerciseTracking" class="card abby-exercise-tracking"></div>'+
- '<p class="exercise-footer">Die Angaben sind allgemeine Orientierungswerte und ersetzen keine individuelle physiotherapeutische Anleitung.</p>';
+ '<div id="abbyExerciseTracking" class="card abby-exercise-tracking"></div>';
 }
 function downloadTraining(data,name){
  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
@@ -297,21 +296,22 @@ async function cloudBackup(action){
 }
 const pages=[
  ["Kalender"],["Vorbereitung & Sicherheit",2],["Übungen"],null,
- ["Historie"],["Einstellungen"],["Erinnerung",5],["Anmeldung & Cloud",5],
- ["Gemeinsamer Trainingsplan",5],["Datensicherung",5],["Training",0],
+ ["Historie"],["Einstellungen"],["Erinnerung",5],["Anmeldung & Cloud",21],
+ ["Gemeinsame Bearbeitung",21],["Datensicherung",5],["Training",0],
  ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
  ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
- ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Profilbild",5]
+ ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Mein Profil",5],["Anmeldung & Trainingsdaten",5]
 ];
 const helpText={
  2:["Tippe auf eine Übung, um die Anleitung und die Wiederholungen zu öffnen. Mit dem Pfeil kommst du zur Liste zurück.","Mit „Nächster Impuls“ blätterst du durch die Anregungen für euer Training."],
  0:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Wähle einen Tag im Kalender aus, um die Übungen zu sehen. Der Punkt steht für ein geplantes Training, das Häkchen für eine erledigte Einheit.","„Nächste Einheit“ öffnet den ersten noch offenen Trainingstag ab heute. Reguläre Trainingstage sind Montag, Mittwoch und Freitag. Unter der Einheit kannst du verschieben (↗) oder mit Grund absagen (×).","Markiere die ganze Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der Anleitung separat protokollieren."],
  4:["Hier siehst du abgeschlossene Einheiten und einzeln protokollierte Übungen. Tippe auf einen Trainingstag, um seine Übungen zu öffnen.","Bei einem gemeinsamen Plan siehst du auch, wer wann trainiert hat. Bei importierten Häkchen kann die Uhrzeit fehlen."],
- 5:["Unter „Anmeldung“ kannst du dich per Passkey, E-Mail-Link oder Passwort anmelden. Ohne Anmeldung bleiben die Daten auf diesem Gerät.","Mit einem Konto synchronisiert AbbyTraining deine Einträge über Supabase. Unter „Gemeinsamer Trainingsplan“ kannst du eine zweite Person einladen oder einen Code einlösen."],
+ 5:["Unter „Anmeldung & Trainingsdaten“ kannst du dich per Passkey, E-Mail-Link oder Passwort anmelden. Ohne Anmeldung bleiben die Daten auf diesem Gerät.","Mit einem Konto synchronisiert AbbyTraining deine Einträge über Supabase. Unter „Gemeinsame Bearbeitung“ kannst du eine zweite Person einladen oder einen Code einlösen."],
+ 21:["Unter „Anmeldung & Cloud“ verwaltest du dein Konto. Unter „Gemeinsame Bearbeitung“ legst du das Startdatum fest oder teilst den Trainingsplan."],
  6:["Erinnerungen folgen den offenen Trainingsterminen, auch nach einer Verschiebung. Alle Uhrzeiten beziehen sich auf Berlin.","Melde dich an und öffne die App auf dem iPhone vom Home-Bildschirm. Wähle bis zu zwei Zeiten, speichere sie und erlaube Mitteilungen.","Zum Abschalten entferne beide Häkchen und speichere erneut."],
  7:["Melde dich mit einem vorhandenen Passkey oder mit E-Mail und Passwort an. Für die erste Anmeldung oder die Wiederherstellung kannst du einen E-Mail-Link anfordern.","Ohne Anmeldung bleiben die Daten auf diesem Gerät. Mit Anmeldung wird dein Trainingsstand synchronisiert."],
  8:["Der Plan beginnt am gewählten Montag. Bei einem anderen Wochentag startet er am darauffolgenden Montag. Erledigte Tage bleiben gespeichert.","Für einen gemeinsamen Kalender verwendet jede Person ihr eigenes Konto. Eine Person erstellt die Trainingsgruppe und gibt den Einladungscode an die zweite weiter. Diese wählt „Ich habe bereits einen Einladungscode“.","Beide sehen die protokollierten Übungen mit Datum, Uhrzeit und Namen."],
- 9:["Alle 15 Minuten sichert die Cloud geänderte Trainingspläne. Die letzten 30 unterschiedlichen Stände bleiben pro Plan verfügbar. Bei einem gemeinsamen Kalender können beide Personen sie abrufen.","Offline erfasste Änderungen werden nach dem nächsten erfolgreichen Abgleich berücksichtigt. Trainings aus der Zeit vor der Anmeldung kannst du unter Einstellungen → Mit Cloud verbunden in den Kalender übernehmen.","Wähle einen Stand aus, lade ihn herunter und öffne die Datei über „Sicherung laden“.","„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung Startdatum, Terminänderungen und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
+ 9:["Alle 15 Minuten sichert die Cloud geänderte Trainingspläne. Die letzten 30 unterschiedlichen Stände bleiben pro Plan verfügbar. Bei einem gemeinsamen Kalender können beide Personen sie abrufen.","Offline erfasste Änderungen werden nach dem nächsten erfolgreichen Abgleich berücksichtigt. Trainings aus der Zeit vor der Anmeldung kannst du unter Einstellungen → Anmeldung & Trainingsdaten → Anmeldung & Cloud in den Kalender übernehmen.","Wähle einen Stand aus, lade ihn herunter und öffne die Datei über „Sicherung laden“.","„Fortschritt sichern“ lädt eine JSON-Datei mit Startdatum, Kalenderhäkchen und verfügbaren Protokolldaten herunter. Bewahre sie für einen Gerätewechsel sicher auf.","„Sicherung laden“ ersetzt nach deiner Bestätigung Startdatum, Terminänderungen und Kalenderhäkchen. Personenprotokolle bleiben unverändert."],
  10:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Markiere die Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der jeweiligen Anleitung zusätzlich protokollieren.","An einem Ruhetag ist ein entspannter Spaziergang ausreichend."],
  11:["Öffne den Anmeldelink in deiner E-Mail oder gib den zugesandten Code ein. Danach kannst du Face ID einrichten."],
  12:["Jede Person meldet sich mit ihrer eigenen E-Mail-Adresse und ihrem eigenen Passwort an."],
@@ -327,8 +327,7 @@ function identity(){
  const meta=user?.user_metadata||{};
  const name=user?[member?.display_name,meta.full_name,meta.name,meta.display_name].find(v=>typeof v==="string"&&v.trim())?.trim():"Gast";
  const label=name||user?.email?.split("@")[0]||"Profil";
- const parts=label.split(/[\s._-]+/).filter(Boolean);
- const initials=(parts.length>1?parts[0][0]+parts.at(-1)[0]:Array.from(label).slice(0,2).join("")).toLocaleUpperCase("de");
+ const initials=Array.from(label.toLocaleUpperCase("de"))[0]||"P";
  return {name:name||"Nicht hinterlegt",user,initials:user?initials:"G"};
 }
 // Nur die neu erzeugte Miniatur wird auf diesem Gerät gespeichert.
@@ -347,14 +346,14 @@ function avatar(data=savedPhoto()){
 }
 function photoPage(){
  const existing=savedPhoto();
- return '<h1>Profilbild</h1><section class="card photo-editor">'+
- '<div class="photo-preview">'+avatar(existing)+'</div><h2>'+esc(identity().name)+'</h2>'+
+ return '<h1>Mein Profil</h1><section class="card photo-editor">'+
+ '<div class="photo-preview">'+avatar(existing)+'</div>'+
  '<p>Das Bild bleibt auf diesem Gerät. Nur der runde Ausschnitt wird angezeigt. Gespeichert wird eine kleine quadratische Kopie ohne die ursprünglichen Fotodaten.</p>'+
  '<p>JPEG oder PNG bis 12 MB und 25 Megapixel.</p>'+
  '<button class="secondary-button" id="photoPick">'+(existing?'Anderes Bild wählen':'Bild auswählen')+'</button>'+
  '<button class="primary-button" id="photoSave" hidden>Profilbild speichern</button>'+
  '<button id="photoRemove" '+(existing?'':'hidden')+'>Profilbild entfernen</button>'+
- '<p role="status" id="photoStatus"></p></section>';
+ '<p role="status" id="photoStatus"></p></section><section class="card profile-details">'+profileContent()+'</section>';
 }
 function imageSize(bytes){
  const v=new DataView(bytes);
@@ -425,7 +424,7 @@ function setupPhoto(){
 }
 
 function profileButton(){
- return '<button class="profile-button" aria-label="Mein Profil" aria-haspopup="dialog" data-profile><span>'+avatar()+'</span></button>';
+ return '<button class="profile-button" aria-label="Mein Profil" data-go="20"><span>'+avatar()+'</span></button>';
 }
 function profileContent(){
  const {name,user}=identity(), cloud=window.abbyCloud;
@@ -438,7 +437,7 @@ function profileContent(){
  }).filter(Boolean).sort((a,b)=>b.stamp-a.stamp);
  const when=r=>r.time?new Date(r.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):asDate(r.date).toLocaleDateString('de-DE',{dateStyle:'medium'});
  const field=(k,v)=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>';
- return '<button class="profile-edit" data-go="20"><span class="photo-preview">'+avatar()+'</span>Profilbild bearbeiten</button><dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
+ return '<dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
  field("Letztes Training",rows.length?when(rows[0]):"Noch kein Training")+
  field("Durchgeführte Trainings",rows.length)+'</dl>'+
  (rows.length?'<details><summary>Trainingstage anzeigen</summary><ul>'+rows.map(r=>'<li>'+esc(when(r))+'</li>').join("")+'</ul></details>':'')+
@@ -446,24 +445,19 @@ function profileContent(){
 }
 function refreshProfile(){
  document.querySelectorAll('.profile-button span').forEach(el=>el.innerHTML=avatar());
- if(infoDialog.open&&infoDialog.dataset.profile){
-  const area=document.getElementById('infoText'),expanded=area.querySelector('details')?.open;
+ const area=main.querySelector(".profile-details");
+ if(area){
+  const preview=main.querySelector(".photo-preview");
+  if(!preview.querySelector("img"))preview.innerHTML=avatar();
+  const expanded=area.querySelector('details')?.open;
   area.innerHTML=profileContent();
   if(expanded&&area.querySelector('details'))area.querySelector('details').open=true;
  }
 }
 function showNote(message){
- delete infoDialog.dataset.profile;
  document.getElementById('infoTitle').textContent="Hinweis";
  document.getElementById('infoText').textContent=message;
  infoDialog.showModal();
-}
-function openProfile(){
- infoDialog.dataset.profile="1";
- document.getElementById('infoTitle').textContent="Mein Profil";
- document.getElementById('infoText').innerHTML=profileContent();
- infoDialog.showModal();
- infoDialog.scrollTop=0;
 }
 let cancelQuestion;
 function askInline(message){
@@ -489,20 +483,32 @@ function pageHeading(p,title=pages[p][0]){
 const infoDialog=document.getElementById("infoDialog");
 function openInfo(p){
  if(p===18){
-  delete infoDialog.dataset.profile;
   document.getElementById("infoTitle").textContent="Übung protokollieren";
   document.getElementById("infoText").innerHTML="<p>Bestätige die Übung, sobald ihr sie gemacht habt. Die App speichert Datum, Uhrzeit und Person und gleicht den Eintrag mit Supabase ab. Im gemeinsamen Plan seht ihr beide, wer wann trainiert hat.</p><p>Eine einzelne Übung zählt nicht als abgeschlossene Trainingseinheit.</p>";
   infoDialog.showModal();infoDialog.scrollTop=0;return;
  }
- delete infoDialog.dataset.profile;
  document.getElementById("infoTitle").textContent=pages[p][0];
  document.getElementById("infoText").innerHTML=helpText[p].map(t=>'<p>'+esc(t)+'</p>').join("");
  infoDialog.showModal();
  infoDialog.scrollTop=0;
 }
 const tabs=[0,2,4,5];
+function updateSyncIcon(){
+ const icon=document.getElementById("syncIcon");
+ if(!icon)return;
+ const kind=window.abbyCloud?.syncState()||"failed";
+ const [symbol,label]={
+  synced:["✓","Synchronisiert"],
+  pending:["⌛","Synchronisierung ausstehend"],
+  failed:["✕","Synchronisierung nicht durchgeführt"]
+ }[kind];
+ icon.dataset.state=kind;
+ icon.textContent=symbol;
+ icon.setAttribute("aria-label",label);
+ icon.title=label;
+}
 function menu(id,title=pages[id][0],subtitle=""){
- return `<button type="button" class="menu-row" data-go="${id}"><span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span><b aria-hidden="true">›</b></button>`;
+ return `<button type="button" class="menu-row" data-go="${id}"><span>${esc(title)}${subtitle?'<small>'+esc(subtitle)+'</small>':''}</span>${id===9?'<span id="syncIcon" role="img"></span>':''}<b aria-hidden="true">›</b></button>`;
 }
 function content(p){
  const signed=!!window.abbyCloud?.getUser();
@@ -512,7 +518,8 @@ function content(p){
  case 1:return renderIntro();
  case 2:return exerciseList();
  case 4:return heading+'<section id="historyList" class="card info-card"></section>';
- case 5:return heading+'<div class="card menu"><button class="menu-row" data-profile aria-haspopup="dialog">Mein Profil<b aria-hidden="true">›</b></button>'+menu(20)+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
+ case 5:return heading+'<div class="card menu">'+menu(20)+menu(6)+menu(21)+menu(9)+'</div>'+release();
+ case 21:return heading+'<div class="card menu">'+menu(7)+menu(8)+'</div>';
  case 6:return heading+(window.reminderForm?.()||"");
  case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
@@ -565,7 +572,7 @@ if(window.history){
 function parentPage(){
  const from=window.history?.state?.from;
  if([18,19,20].includes(state.page)&&from!==undefined)return from;
- if((state.page===10&&from===4)||(state.page===7&&[0,8,9].includes(from)))return from;
+ if((state.page===10&&from===4)||(state.page===7&&[0,8,9,18].includes(from)))return from;
  return pages[state.page][1];
 }
 function step(dir){
@@ -587,6 +594,7 @@ function render(){
  panel.hidden=![7,8,11,12,13,14,15,16,17].includes(p)||([8,16].includes(p)&&!window.abbyCloud?.getUser());
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
+ if(p===5)updateSyncIcon();
  if(p===9)cloudBackup();
  if(p===20)setupPhoto();
  if(p===18)window.abbyShared?.onRender();
@@ -605,7 +613,6 @@ document.addEventListener("click",e=>{
  if(b.dataset.restore){restorePlan(b.dataset.restore);return}
  if(b.dataset.tip!==undefined){tipIndex=+b.dataset.tip;b.closest('.encouragement').outerHTML=encouragement();main.querySelector('[data-tip]').focus({preventScroll:true});return}
  if(b.dataset.info!==undefined){openInfo(+b.dataset.info);return}
- if(b.dataset.profile!==undefined){openProfile();return}
  if(b.dataset.go){if(infoDialog.open)infoDialog.close();go(+b.dataset.go);return}
  if(b.dataset.exercise){exerciseId=+b.dataset.exercise;go(18);return}
  if(b.hasAttribute("data-today")||b.dataset.month||b.dataset.date){
