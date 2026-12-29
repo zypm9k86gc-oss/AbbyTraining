@@ -11,8 +11,10 @@ const membership=()=>cloud()?.getGroupInfo?.();
 const owner=()=>cloud()?.getOwner?.();
 let members=[],events=[],invite='',message='',pending=false,logging=false,lastUserId='',loaded=false;
 const exerciseName=id=>(typeof EXERCISES!=='undefined'&&EXERCISES[id-1]?.title)||('Übung '+id);
-const displayDate=date=>{try{return new Intl.DateTimeFormat('de-AT',{dateStyle:'medium'}).format(new Date(date+'T12:00:00'))}catch{return date}};
-const displayTime=ts=>{try{return new Intl.DateTimeFormat('de-AT',{dateStyle:'medium',timeStyle:'short'}).format(new Date(ts))}catch{return ts}};
+const dateFormatter=new Intl.DateTimeFormat('de-AT',{dateStyle:'medium'});
+const timeFormatter=new Intl.DateTimeFormat('de-AT',{dateStyle:'medium',timeStyle:'short'});
+const displayDate=date=>{try{return dateFormatter.format(new Date(date+'T12:00:00'))}catch{return date}};
+const displayTime=ts=>{try{return timeFormatter.format(new Date(ts))}catch{return ts}};
 const who=id=>members.find(m=>m.member_id===id)?.display_name||(id===user()?.id?'Ich':'Mitglied');
 const note=()=>message?'<p role="status" class="abby-shared-note">'+esc(message)+'</p>':'';
 function menuDay(d,info){

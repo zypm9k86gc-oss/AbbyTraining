@@ -1,3 +1,14 @@
+# AbbyTraining · Version 20 · 29.12.2026
+
+[App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)
+
+- Änderungen werden lokal vorgemerkt und nach 350 ms zusammen übertragen. Im Hintergrund läuft keine regelmäßige Abfrage. Bei Rückkehr und nach Wiederverbindung gleicht die App erneut ab.
+- Die Abfrage prüft die Mitgliedschaft und Änderungen am Plan. Gemeinsame Pläne werden zunächst alle zwei Minuten geprüft, nach zwei unveränderten Antworten alle fünf Minuten. Einzelpläne werden alle zehn Minuten geprüft. Beim Wechsel zu Kalender, Historie oder Training wird nach 30 Sekunden ohne Abgleich erneut geprüft.
+- Datum und Uhrzeit werden beim Anzeigen formatiert. Der Tageswechsel hat einen eigenen Timer. Versionierte Dateien und Bilder werden aus dem Offline-Speicher geladen.
+- Tests mit `node tests/sync.cjs` und `node tests/cache.cjs`. Die Datenbankfunktion in `supabase/v20_probe.sql` muss vor der Veröffentlichung verfügbar sein.
+
+## Archiv bis v19
+
 # AbbyTraining · Version 19 · 29.12.2026
 
 [App öffnen](https://zypm9k86gc-oss.github.io/AbbyTraining/)

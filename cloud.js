@@ -73,7 +73,7 @@ function status(){
  return n?n+' Änderungen ausstehend':busy||!snapshot?'Abgleich läuft …':'✓ Synchronisiert';
 }
 function updateLine(){
- const line=document.querySelector('#syncLine');if(line)line.textContent=status();
+ const line=document.querySelector('#syncLine');if(line){const next=status();if(line.textContent!==next)line.textContent=next}
 }
 function view(){
  const q=readQueue();
@@ -111,7 +111,25 @@ function localChanged(imported=false){
  }catch(e){view();alert(e.message)}
  return true;
 }
-function schedule(){clearTimeout(runTimer);runTimer=setTimeout(()=>sync(),350)}
+// One timer per signed-in session. Local edits take priority over polling.
+let lastCheck=0,quiet=0,failures=0;
+function pending(){return !!scope&&Object.keys(readQueue()).length>0}
+function stopTimer(){clearTimeout(runTimer);runTimer=null}
+function pollDelay(){
+ if(failures)return Math.min(300000,15000*2**Math.min(failures-1,5));
+ if(pending())return 350;
+ return groupInfo?(quiet>=2?300000:120000):600000;
+}
+function schedule(){
+ stopTimer();
+ if(!user||!client||busy||document.hidden||!navigator.onLine)return;
+ runTimer=setTimeout(()=>sync(),pollDelay());
+}
+function resume(minAge=10000){
+ if(!user||busy||document.hidden||!navigator.onLine)return;
+ if(pending()||Date.now()-lastCheck>=minAge)return sync();
+ if(!runTimer)schedule();
+}
 function setGroup(info){
  groupInfo=info;groupOwner=info?.group_owner_id||user.id;
  const next='abby16:'+user.id+':'+groupOwner;
@@ -129,39 +147,55 @@ function setGroup(info){
 async function sync(){
  if(!user||!client||busy)return;
  const token=generation;
- busy=true;updateLine();
+ stopTimer();busy=true;
+ let changed=false;
+ if(!snapshot||pending())updateLine();
  try{
    if(!navigator.onLine)throw Error('Offline');
-   const m=await client.from('abby_group_members').select('group_owner_id,member_id,display_name,role').eq('member_id',user.id).maybeSingle();
+   const probe=await client.rpc('abby_probe');
    if(token!==generation)return;
-   if(m.error)throw m.error;
-   write('abby16:member:'+user.id,m.data||{});
-   setGroup(m.data);
-   const sent=readQueue();
+   if(probe.error)throw probe.error;
+   const {member,stamp}=probe.data;
+   const memberKey='abby16:member:'+user.id;
+   const serialized=JSON.stringify(member||{});
+   if(localStorage.getItem(memberKey)!==serialized)write(memberKey,member||{});
+   setGroup(member);
+   const sent=readQueue(),sending=Object.keys(sent).length>0;
+   const marker=JSON.stringify(stamp);
+   if(!sending&&snapshot&&marker&&snapshot.syncMarker===marker){
+     quiet++;error='';return;
+   }
+   quiet=0;
    const r=await client.rpc('abby_sync',{p_owner:ownerId(),p_default:state.start,p_changes:sent});
    if(token!==generation)return;
    if(r.error)throw r.error;
    const data=r.data, q=readQueue(), initial=!snapshot;
-   const changed=JSON.stringify(snapshot)!==JSON.stringify(data)||Object.keys(sent).length;
+   // The pre-write marker can only describe a read, never the result of an edit.
+   if(!sending)data.syncMarker=marker;
+   changed=true;
    write(scope,data);
    for(const [k,item] of Object.entries(sent)){
      if(q[k]?.id===item.id)delete q[k];
      else if(q[k]&&k==='start'&&data.plan.revision===item.id)q[k].base=item.id;
      else if(q[k]&&data.days[k]?.revision===item.id)q[k].base=item.id;
    }
-   write(scope+':changes',q);
+   if(sending)write(scope+':changes',q);
    snapshot=data;view();error='';
    if(data.conflicts.length)conflict='Gleichzeitig geändert. Cloud-Stand übernommen für '+data.conflicts.join(', ')+'. Bitte prüfen und ggf. erneut setzen.';
    if(initial&&state.page!==10)focusPlan();
    if(changed&&(!state.page||state.page===10))render();
    const start=document.getElementById('startDate');
    if(start&&document.activeElement!==start)start.value=state.start;
-   if(Object.keys(q).length)schedule();
+
  }catch(e){if(token===generation)error=e.message||'Keine Verbindung'}
  finally{
    if(token===generation){
-     busy=false;notice=error||conflict||'Stand aktualisiert · '+new Date().toLocaleTimeString('de-DE');
-     if(!area.contains(document.activeElement)||!document.activeElement.matches('input,textarea'))show();
+     busy=false;failures=error?failures+1:0;
+     if(!error)lastCheck=Date.now();
+     schedule();
+     notice=error||conflict||'Stand aktualisiert · '+new Date().toLocaleTimeString('de-DE');
+     if(changed&&state.page===4)window.abbyShared?.render();
+     if(!area.hidden&&(!area.contains(document.activeElement)||!document.activeElement.matches('input,textarea')))show();
      updateLine();
    }
  }
@@ -189,7 +223,7 @@ async function backups(saveNow=false,id=null){
  return r.data;
 }
 window.abbyCloud={backups,
- show,onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
+ show,checkView:()=>resume(30000),onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
  getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
  ids:d=>scope?(readQueue()[d]?.ids||snapshot?.days[d]?.exercises):null,
  data:()=>snapshot,log:n=>{if(!scope)throw Error('Konto noch nicht geladen');enqueue('event:'+crypto.randomUUID(),n,{date:iso(new Date())})}
@@ -197,7 +231,7 @@ window.abbyCloud={backups,
 async function sessionChanged(s){
  const next=s?.user||null;
  if(authUser===(next?.id||null)){if(!next){show();updateLine()}return}
- generation++;busy=false;user=next;authUser=user?.id||null;
+ stopTimer();lastCheck=quiet=failures=0;generation++;busy=false;user=next;authUser=user?.id||null;
  scope='';snapshot=groupInfo=groupOwner=null;notice=error=conflict='';passkeyEntries=[];passkeyListLoaded=false;
  detail.close();
  const local=loadJSON(KEY,{});
@@ -319,8 +353,15 @@ area.addEventListener('click',async e=>{
   }
  }catch(err){notice='Fehler: '+(err.message||'Unbekannt');show()}
 });
-window.addEventListener('online',()=>client?sync():location.reload());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-setInterval(()=>{if(!document.hidden)sync()},15000);
+window.addEventListener('online',()=>{if(client)resume(0);else connect()});
+window.addEventListener('offline',()=>{stopTimer();updateLine()});
+window.addEventListener('pageshow',e=>{if(e.persisted)resume()});
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden){resume();return}
+ stopTimer();
+ // Try to flush a just-tapped completion before suspension. The queue stays
+ // durable until the server confirms the operation.
+ if(user&&navigator.onLine&&pending())sync();
+});
 connect();
 })();

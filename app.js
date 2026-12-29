@@ -29,7 +29,8 @@ function plus(v,n){const d=asDate(v);d.setDate(d.getDate()+n);return iso(d)}
 function monday(v){const d=asDate(v);d.setDate(d.getDate()+(8-d.getDay())%7);return iso(d)}
 function monthBy(v,n){const a=v.split("-").map(Number),d=new Date(a[0],a[1]-1+n,1,12);return iso(d).slice(0,7)}
 function valid(v){return typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(asDate(v))&&iso(asDate(v))===v}
-function fmt(v,opt){return new Intl.DateTimeFormat("de-DE",opt||{weekday:"long",day:"numeric",month:"long"}).format(asDate(v))}
+const dayFormat=new Intl.DateTimeFormat("de-DE",{weekday:"long",day:"numeric",month:"long"});
+function fmt(v){return dayFormat.format(asDate(v))}
 function esc(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 let TODAY=iso(new Date());
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
@@ -62,8 +63,18 @@ function refreshDay(){
  if(TODAY===iso(new Date()))return;
  TODAY=iso(new Date());if(state.page!==10)focusPlan();if(!state.page)render();
 }
-setInterval(refreshDay,30000);
-document.addEventListener("visibilitychange",refreshDay);
+let midnightTimer;
+function watchDate(){
+ clearTimeout(midnightTimer);
+ if(document.hidden)return;
+ refreshDay();
+ const next=new Date();
+ next.setHours(24,0,1,0);
+ midnightTimer=setTimeout(watchDate,Math.max(1000,next.getTime()-Date.now()));
+}
+document.addEventListener("visibilitychange",watchDate);
+window.addEventListener("pageshow",watchDate);
+watchDate();
 const detail=document.getElementById("detail");
 function exerciseList(){
  return '<p class="eyebrow">Abbys Training</p><h1 class="page-title">Übungen</h1><p class="subline">Tippe auf eine Übung für Anleitung und Dosierung.</p>'+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b>›</b></button>`).join("")+'</div>';
@@ -84,7 +95,7 @@ function renderCalendar(){
  '<div class="hero-card"><div class="hero-copy"><strong>'+esc(fmt(next))+'</strong><button class="secondary-button" data-unit="'+next+'">Nächste Einheit →</button></div><img class="hero-dog" src="./assets/abby-portrait.webp" alt="Abby"></div>'+
  '<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+
  '<div class="section-row"><h2>Trainingskalender</h2></div><div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
- dayCard(true)+'<footer class="release">AbbyTraining · Version 19 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+ dayCard(true)+'<footer class="release">AbbyTraining · Version 20 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -234,6 +245,7 @@ function go(n,push=true){
  }
  state.page=n;
  render();
+ if([0,4,10].includes(n))window.abbyCloud?.checkView();
  window.scrollTo({top:0,behavior:"instant"});
  main.focus?.({preventScroll:true});
 }

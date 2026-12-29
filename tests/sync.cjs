@@ -1,12 +1,14 @@
 const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 let server={plan:{start_date:'2026-01-05',revision:'v1'},days:{},members:[],events:[],conflicts:[]}
-function device(signed=true){
- const nodes={}, noop=()=>{}, map=new Map()
+function device(signed=true,shared=true){
+ const timers=new Map(),listeners={},calls=[],nodes={}, noop=()=>{}, map=new Map()
  const element=()=>({addEventListener:noop,setAttribute:noop,append:noop,contains:()=>false,querySelector:()=>null,showModal:noop,close:noop,before:noop,appendChild:noop,insertAdjacentHTML:noop,dataset:{}})
- const x={Date,Promise,console,crypto:global.crypto,URL,location:{protocol:'http:'},document:{...element(),getElementById:id=>nodes[id]??=element(),createElement:element},navigator:{onLine:true},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},setTimeout,clearTimeout,setInterval:noop,addEventListener:noop,scrollTo:noop}
+ const x={timers,calls,listeners,Date,Promise,console,crypto:global.crypto,URL,location:{protocol:'http:'},document:{...element(),addEventListener:(k,fn)=>(listeners[k]??=[]).push(fn),getElementById:id=>nodes[id]??=element(),createElement:element},navigator:{onLine:true},localStorage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},setTimeout(fn,ms){if(ms<10000)return setTimeout(fn,ms).unref();timers.set(fn,ms);return fn},clearTimeout(id){if(!timers.delete(id))clearTimeout(id)},setInterval:noop,addEventListener:noop,scrollTo:noop}
  x.window=x
  x.supabase={createClient:()=>({auth:{getSession:async()=>({data:{session:signed?{user:{id:'me'}}:null}}),onAuthStateChange:noop},from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:null})}),rpc:async(n,args)=>{
+ calls.push(n)
+ if(n==='abby_probe')return {data:{member:shared?{group_owner_id:'me',member_id:'me'}:null,stamp:JSON.stringify(server)}}
  if(n==='abby_backups'){
    assert.equal(args.p_owner,'me')
    if(args.p_id)return {data:{version:1,records:server.days,history:server.events}}
@@ -24,9 +26,30 @@ function device(signed=true){
  return run
 }
 ;(async()=>{
- let a=device(),b=device()
+ let a=device(),b=device(),solo=device(true,false)
  await wait(170)
  assert(a('abbyCloud.data()'))
+ assert(solo('Array.from(timers.values()).includes(600000)'))
+ const interval=()=>a('Array.from(timers).find(([fn])=>fn.name!=="watchDate")[1]')
+ assert.equal(interval(),120000)
+ a('calls.length=0')
+ let ms=0
+ while(ms+interval()<=3600000){
+   ms+=interval()
+   await a('Array.from(timers.keys()).find(fn=>fn.name!=="watchDate")()')
+ }
+ assert.equal(a('calls.length'),13)
+ assert(a('calls.every(c=>c==="abby_probe")'))
+ console.log('1 h shared idle:',a('calls.length'),'probes, 0 full reads')
+ a("calls.length=0")
+ await a("abbyCloud.refreshGroup()")
+ assert.equal(a('calls.join()'),'abby_probe')
+ assert.equal(a('listeners.visibilitychange.length'),2)
+ a('document.hidden=true;listeners.visibilitychange.forEach(fn=>fn())')
+ assert.equal(a('timers.size'),0)
+ a('document.hidden=false;listeners.visibilitychange.forEach(fn=>fn())')
+ assert.equal(a('calls.length'),1)
+
  const guest=device(false)
  await wait(10)
  for(const [page,form] of [[7,'cloudPasskeyLogin'],[11,'cloudEmail'],[12,'abbyPasswordLogin'],[13,'abbyPasswordSignup'],[14,'abbyPasswordReset']]){

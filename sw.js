@@ -1,23 +1,53 @@
-const VERSION="abbytraining-v19";const FILES=["./","./index.html","./app.js?v=19","./cloud.js?v=19","./reminders.js?v=19","./shared.js?v=19","./supabase-config.js?v=19","./style.css?v=19","./manifest.webmanifest","./assets/abby-portrait.webp","./assets/icon-192.png","./assets/icon-512.png","./assets/uebung-01.webp","./assets/uebung-02.webp","./assets/uebung-03.webp","./assets/uebung-04.webp","./assets/uebung-05.webp","./assets/uebung-06.webp","./assets/uebung-07.webp","./assets/uebung-08.webp","./assets/uebung-09.webp","./assets/uebung-10.webp","./assets/uebung-11.webp","./assets/uebung-12.webp?v=18"];
+const VERSION="abbytraining-v20";const FILES=["./","./index.html","./app.js?v=20","./cloud.js?v=20","./reminders.js?v=20","./shared.js?v=20","./supabase-config.js?v=20","./style.css?v=20","./manifest.webmanifest","./assets/abby-portrait.webp","./assets/icon-192.png","./assets/icon-512.png","./assets/uebung-01.webp","./assets/uebung-02.webp","./assets/uebung-03.webp","./assets/uebung-04.webp","./assets/uebung-05.webp","./assets/uebung-06.webp","./assets/uebung-07.webp","./assets/uebung-08.webp","./assets/uebung-09.webp","./assets/uebung-10.webp","./assets/uebung-11.webp","./assets/uebung-12.webp?v=18"];
 const sdk="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0";
-self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(c=>Promise.all([c.addAll(FILES),c.add(sdk).catch(()=>{})])).then(()=>self.skipWaiting()))});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("abbytraining-")&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-// Keep app scripts and HTML fresh, but continue working offline when the network fails.
-self.addEventListener("fetch",e=>{
- const req=e.request;
- if(req.url===sdk){e.respondWith(caches.open(VERSION).then(async c=>await c.match(sdk)||fetch(req)));return}
- if(!req.url.startsWith(self.registration.scope))return;
- if(req.method!=="GET"||new URL(req.url).origin!==location.origin)return;
+// Reuse unchanged artwork and the pinned SDK from the previous release.
+// New artwork must get a new URL. Keep all exercises available offline.
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+ const cache=await caches.open(VERSION);
+ const old=(await caches.keys()).filter(k=>k.startsWith('abbytraining-')&&k!==VERSION);
+ async function reuse(file){
+   for(const name of old){
+     const hit=await caches.match(file,{cacheName:name});
+     if(hit){await cache.put(file,hit);return}
+   }
+   await cache.add(file);
+ }
+ await Promise.all([
+   cache.addAll(FILES.filter(f=>!f.startsWith('./assets/'))),
+   ...FILES.filter(f=>f.startsWith('./assets/')).map(reuse),
+   reuse(sdk).catch(()=>{})
+ ]);
+ await self.skipWaiting();
+})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith('abbytraining-')&&k!==VERSION).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
+self.addEventListener("fetch",event=>{
+ const req=event.request;
+ if(req.method!=="GET"||!(req.url===sdk||req.url.startsWith(self.registration.scope)))return;
  const url=new URL(req.url);
- const fresh=req.mode==="navigate"||/\.(?:js|css|html|webmanifest)$/.test(url.pathname);
- const network=()=>fetch(req).then(response=>{
-   if(response.ok){const copy=response.clone();caches.open(VERSION).then(cache=>cache.put(req,copy)).catch(()=>{})}
-   return response;
- });
- if(fresh){e.respondWith(network().catch(async()=>await caches.match(req)||Response.error()));return}
- e.respondWith(caches.match(req).then(hit=>hit||network()));
+ const navigation=req.mode==="navigate";
+ const immutable=req.url===sdk||url.searchParams.has('v')||url.pathname.includes('/assets/');
+ event.respondWith((async()=>{
+   const cache=await caches.open(VERSION);
+   if(immutable){
+     const hit=await cache.match(req);
+     if(hit)return hit;
+   }
+   try{
+     const response=await fetch(req);
+     if(response.ok||req.url===sdk&&response.type==="opaque"){
+       const key=navigation?'./index.html':req;
+       await cache.put(key,response.clone()).catch(()=>{});
+     }
+     return response;
+   }catch{
+     return await cache.match(navigation?'./index.html':req)||Response.error();
+   }
+ })());
 });
-
 self.addEventListener('push',e=>e.waitUntil(self.registration.showNotification('AbbyTraining',{
  body:'Zeit für eine kleine Trainingseinheit mit Abby.',icon:'./assets/icon-192.png',tag:'abby-training'
 })));
