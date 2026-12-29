@@ -193,8 +193,38 @@ document.addEventListener("visibilitychange",watchDate);
 window.addEventListener("pageshow",watchDate);
 watchDate();
 
+const bannerImages=[
+ ["kalender","Abby auf einer sonnigen Wiese"],
+ ["uebungen","Abby läuft über eine Blumenwiese"],
+ ["motiv-1","Abby ruht am Bergsee"],
+ ["motiv-2","Abby läuft durch den Birkenwald"],
+ ["motiv-3","Abby schnuppert an einer rosa Blüte"],
+ ["motiv-4","Abby trägt ein Stöckchen am Strand"],
+ ["motiv-5","Abby beobachtet einen Schmetterling"],
+ ["motiv-6","Abby läuft durch einen herbstlichen Apfelgarten"],
+ ["motiv-7","Abby im verschneiten Winterwald"],
+ ["motiv-8","Abby auf einer Picknickdecke im Abendlicht"]
+];
+const galleries=[0,1].map(current=>({current,remaining:bannerImages.map((_,i)=>i).filter(i=>i!==current)}));
+function nextBanner(gallery){
+ const {remaining,current}=gallery;
+ if(!remaining.length){
+  remaining.push(...bannerImages.map((_,i)=>i).filter(i=>i!==current));
+  const next=remaining.splice(Math.floor(Math.random()*remaining.length),1)[0];
+  remaining.push(current);
+  return gallery.current=next;
+ }
+ return gallery.current=remaining.splice(Math.floor(Math.random()*remaining.length),1)[0];
+}
+function bannerImage(index){
+ const [file,alt]=bannerImages[index];
+ return `<img class="banner" width="876" height="438" src="./assets/abby-${file}.webp" alt="${alt}">`;
+}
+function bannerButton(id){
+ return `<button type="button" class="banner-button" data-banner="${id}" title="Nächstes Bild" aria-label="Nächstes Bild von Abby">${bannerImage(galleries[id].current)}</button>`;
+}
 function exerciseList(){
- return pageHeading(2)+'<img class="banner" src="./assets/abby-uebungen.webp" alt="Abby läuft fröhlich über eine Blumenwiese">'+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
+ return pageHeading(2)+bannerButton(1)+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
 // Reserve the full image area before Safari decodes the exercise card.
@@ -235,11 +265,11 @@ function renderCalendar(){
    grid+='<button type="button" data-date="'+date+'" class="'+cl+'" aria-label="'+esc(fmt(date))+', '+(state.done[date]?"Training erledigt":changeLabel(date)||(session?"Training geplant":"Ruhetag"))+'" aria-pressed="'+(date===state.selected)+'"><span>'+d.getDate()+'</span><span class="indicator" aria-hidden="true">'+(state.done[date]?"✓":session?"•":changeLabel(date)?(state.schedule[date]?.to?"↗":"×"):" ")+'</span></button>';
  }
  return pageHeading(0)+
- '<button class="next-unit" data-unit="'+next+'"><img class="banner" src="./assets/abby-kalender.webp" alt="Abby auf einer sonnigen Wiese"><span><small>Nächste Einheit</small><strong>'+(next===TODAY?"Heute":next===plus(TODAY,1)?"Morgen":esc(fmt(next)))+'</strong></span><b aria-hidden="true">›</b></button>'+
+ '<div class="next-unit">'+bannerButton(0)+'<button class="next-date" data-unit="'+next+'"><span><small>Nächste Einheit</small><strong>'+(next===TODAY?"Heute":next===plus(TODAY,1)?"Morgen":esc(fmt(next)))+'</strong></span><b aria-hidden="true">›</b></button></div>'+
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 29 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 30 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -686,6 +716,11 @@ document.getElementById("navHome").addEventListener("click",()=>go(0));
 
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.banner!==undefined){
+  const gallery=galleries[Number(b.dataset.banner)];
+  b.innerHTML=bannerImage(nextBanner(gallery));
+  return;
+ }
  if(b.dataset.plan){openPlanner(b.dataset.plan);return}
  if(b.dataset.flip){editing.month=monthBy(editing.month,+b.dataset.flip);editing.target=null;refreshPlanner();return}
  if(b.dataset.pick){editing.target=b.dataset.pick;refreshPlanner();main.querySelector('[data-apply]').focus();return}
