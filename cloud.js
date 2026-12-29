@@ -101,7 +101,7 @@ function enqueue(key,value,extra={}){
 }
 function localChanged(imported=false){
  if(!user)return false;
- if(!scope){state.start=before.start;state.schedule=JSON.parse(before.schedule);state.done={...before.days};alert('Bitte zuerst die Kontozuordnung laden.');return true}
+ if(!scope){state.start=before.start;state.schedule=JSON.parse(before.schedule);state.done={...before.days};showNote('Bitte zuerst die Kontozuordnung laden.');return true}
  const now=snap();
  try{
  if(before.start!==now.start||before.schedule!==now.schedule)enqueue('start',now.start,{schedule:JSON.parse(now.schedule)});
@@ -109,7 +109,7 @@ function localChanged(imported=false){
    if(!!before.days[d]!==!!now.days[d])enqueue(d,!!now.days[d],imported?{time:'-infinity'}:{ids:sessionFor(d)?.ids||[]});
  }
  before=now;
- }catch(e){view();alert(e.message)}
+ }catch(e){view();showNote(e.message)}
  return true;
 }
 // One timer per signed-in session. Local edits take priority over polling.
@@ -143,7 +143,7 @@ function setGroup(info){
    if(valid(legacy.start))enqueue('start',legacy.start);
    for(const [d,v] of Object.entries(legacy.days))if(valid(d))enqueue(d,!!v,{time:'-infinity'});
  }
- view();if(state.page!==10)focusPlan();render();
+ view();if(![10,18,19].includes(state.page))focusPlan();render();
 }
 async function sync(){
  if(!user||!client||busy)return;
@@ -181,9 +181,9 @@ async function sync(){
      else if(q[k]&&data.days[k]?.revision===item.id)q[k].base=item.id;
    }
    if(sending)write(scope+':changes',q);
-   snapshot=data;view();error='';
+   snapshot=data;view();error='';refreshProfile();
    if(data.conflicts.length)conflict='Gleichzeitig geändert. Cloud-Stand übernommen für '+data.conflicts.join(', ')+'. Bitte prüfen und ggf. erneut setzen.';
-   if(initial&&state.page!==10)focusPlan();
+   if(initial&&![10,18,19].includes(state.page))focusPlan();
    if(changed&&(!state.page||state.page===10||state.page===2))render();
    const start=document.getElementById('startDate');
    if(start&&document.activeElement!==start)start.value=state.start;
@@ -226,6 +226,15 @@ async function backups(saveNow=false,id=null){
 window.abbyCloud={backups,
  show,checkView:()=>resume(30000),onLocalSave:localChanged,getClient:()=>client,getUser:()=>user,getOwner:()=>ownerId(),
  getGroupInfo:()=>groupInfo,refreshGroup:reloadGroup,status,history,
+ personalDays(){
+  const q=scope?readQueue():{};
+  return d=>{
+  if(!scope||!user)return null;
+  const edit=q[d];
+  if(edit)return edit.value&&edit.time!=='-infinity'?{actor_id:user.id,performed_at:edit.time}:null;
+  return snapshot?.days[d];
+  };
+ },
  ids:d=>scope?(readQueue()[d]?.ids||snapshot?.days[d]?.exercises):null,
  data:()=>snapshot,log:n=>{if(!scope)throw Error('Konto noch nicht geladen');enqueue('event:'+crypto.randomUUID(),n,{date:iso(new Date())})}
 };
@@ -234,12 +243,13 @@ async function sessionChanged(s){
  if(authUser===(next?.id||null)){if(!next){show();updateLine()}return}
  stopTimer();lastCheck=quiet=failures=0;generation++;busy=false;user=next;authUser=user?.id||null;
  scope='';snapshot=groupInfo=groupOwner=null;notice=error=conflict='';passkeyEntries=[];passkeyListLoaded=false;
- planner.close();detail.close();
+ if(infoDialog.open)infoDialog.close();
+ if(state.page===19)go(0,false);
  const local=loadJSON(KEY,{});
  state.start=valid(local.start)?monday(local.start):monday(TODAY);
  state.schedule=user?{}:cleanSchedule(local.schedule);
  state.done=user?{}:local.done||{};
- before=snap();if(state.page!==10)focusPlan();
+ before=snap();if(![10,18,19].includes(state.page))focusPlan();
  if(user){
    const cached=loadJSON('abby16:member:'+user.id,null);
    if(cached)setGroup(cached.member_id?cached:null);
@@ -276,7 +286,7 @@ async function passkeyRegister(){
 }
 async function passkeyRemove(id){
  if(!user||!passkeyEntries.some(p=>p.id===id))throw Error('Passkey nicht gefunden. Bitte Liste aktualisieren.');
- if(!confirm('Diesen Passkey entfernen? Prüfe zuerst, ob du deine bestätigte E-Mail zur Wiederherstellung erreichen kannst.'))return;
+ if(!await askInline('Diesen Passkey entfernen? Prüfe zuerst, ob du deine bestätigte E-Mail zur Wiederherstellung erreichen kannst.'))return;
  const r=await client.auth.passkey.delete({passkeyId:id});
  if(r.error)throw r.error;
  notice='Passkey entfernt. Ein E-Mail-Einmalcode ermöglicht weiterhin die Anmeldung.';
@@ -335,11 +345,11 @@ area.addEventListener('click',async e=>{
   if(b.id==='cloudRetry')await connect();
   if(b.id==='cloudSync'){conflict='';await sync()}
   if(b.id==='cloudLogout'){
-    if(scope&&Object.keys(readQueue()).length&&!confirm('Offene Änderungen werden erst nach erneuter Anmeldung gesendet. Abmelden?'))return;
+    if(scope&&Object.keys(readQueue()).length&&!await askInline('Offene Änderungen werden erst nach erneuter Anmeldung gesendet. Abmelden?'))return;
     await window.disableAbbyPush?.();
     const r=await client.auth.signOut({scope:'local'});if(r.error)throw r.error;await sessionChanged(null)
   }
-  if(b.id==='mergePersonal'&&snapshot&&confirm('Fehlende Häkchen aus deinem eigenen Plan in der Gruppe teilen? Der gemeinsame Starttermin bleibt erhalten.')){
+  if(b.id==='mergePersonal'&&snapshot&&await askInline('Fehlende Häkchen aus deinem eigenen Plan in der Gruppe teilen? Der gemeinsame Starttermin bleibt erhalten.')){
     const token=generation;
     const r=await client.from('abby_training_days').select('training_date').eq('user_id',user.id).eq('completed',true);
     if(token!==generation)return;
@@ -349,7 +359,7 @@ area.addEventListener('click',async e=>{
   }
   if(b.id==='cloudUpload'){
     if(!snapshot)throw Error('Bitte zuerst synchronisieren.');
-    if(!confirm('Fehlende lokal gespeicherte Trainings in diesen Kalender übernehmen? Bereits eingetragene Trainings bleiben erhalten.'))return;
+    if(!await askInline('Fehlende lokal gespeicherte Trainings in diesen Kalender übernehmen? Bereits eingetragene Trainings bleiben erhalten.'))return;
     for(const [d,v] of Object.entries(loadJSON(KEY,{}).done||{}))if(valid(d)&&v&&!state.done[d])state.done[d]=true;
     localChanged(true);await sync();
   }

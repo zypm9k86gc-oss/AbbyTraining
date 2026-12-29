@@ -96,12 +96,9 @@ dialog{background:var(--canvas);color:var(--ink);padding:20px;border:0;border-ra
 dialog::backdrop{background:#0006}
 #infoDialog{width:min(90vw,410px);background:var(--paper)}
 #infoText p{color:inherit;margin-top:14px;line-height:1.5;font-size:1rem}
-.closeDetail{float:right;background:var(--fill);color:var(--ink);margin:-5px -5px 6px 10px}
+.closeDetail{float:right;background:transparent;color:var(--ink);margin:-5px -5px 6px 10px}
 #infoTitle{padding-top:5px}
-#detail h1{font-size:1.65rem;margin:10px 0}
-@media(max-width:600px){
- #detail{width:100%;max-width:none;max-height:94dvh;margin:auto 0 0;border-radius:28px 28px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
-}
+.exercise-page h1{font-size:1.65rem;margin:10px 0}
 .badge-row,.backups,.abby-cloud-actions{display:flex;gap:8px;flex-wrap:wrap}
 .chip,.abby-cloud-state{font-size:.82rem;padding:5px 11px;background:var(--tint);color:var(--accent);border-radius:20px}
 .chip.blue{background:var(--fill);color:var(--muted)}
@@ -169,7 +166,7 @@ input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px}
 .plan-actions button{background:var(--tint);border-radius:24px;padding:8px 10px;flex:1 1 7rem}
 .plan-actions button:last-child,#planner fieldset+button{background:#fcece5;color:#983b27}
 .plan-note{color:var(--accent);font-weight:600;padding:8px 0}
-#planner{width:min(96vw,450px);padding:20px 12px;background:var(--paper)}
+#planner{width:100%;padding:20px 12px;background:var(--paper)}
 #planner h2,#planner p{margin-left:6px}
 #planner .calendar-head{clear:both;margin:12px 0 4px}
 #planner .cal-day:disabled{opacity:.33}
@@ -179,3 +176,24 @@ legend{font-weight:600}
 fieldset label{display:flex;align-items:center;gap:12px;margin:0;border-bottom:1px solid var(--line);min-height:50px}
 fieldset input[type=radio]{width:21px;height:21px;min-height:0;margin:0;padding:0;flex:none}
 .release{padding-bottom:8px;font-size:.8rem}
+
+/* Persönliche Kopfzeile */
+.title-row h1{flex:1}
+.title-row{gap:2px}
+.profile-button{flex:0 0 44px;width:44px;display:grid;place-items:center;border-radius:50%}
+.profile-button span{display:grid;place-items:center;background:var(--tint);color:var(--accent);border-radius:50%;width:36px;height:36px;font-size:.88rem;font-weight:650;letter-spacing:-.02em}
+.subnav .back-link,.closeDetail{border:0;background:#fff;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 10px #403d2412}
+.subnav .back-link:focus,.closeDetail:focus,#infoTitle:focus{outline:none}
+.subnav .back-link:focus-visible,.closeDetail:focus-visible{background:var(--tint)}
+#infoTitle{margin-bottom:14px}
+.profile-data{margin:0;clear:both}
+.profile-data>div{padding:10px 0;border-bottom:1px solid var(--line)}
+.profile-data dt{font-size:.84rem;color:var(--muted)}
+.profile-data dd{margin:3px 0 0;font-weight:550}
+#infoText .profile-note{font-size:.84rem;color:var(--muted)}
+#infoText summary{cursor:pointer;color:var(--accent);font-weight:550;padding:10px 0}
+#infoText ul{line-height:1.75;padding-left:22px}
+.question{margin:0 0 18px;background:var(--warning)}
+.question p{color:var(--ink);font-size:1rem}
+@media(max-width:390px){.title-row h1{font-size:1.75rem}}
+@media(max-width:350px){.title-row h1{font-size:1.56rem}}

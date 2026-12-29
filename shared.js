@@ -70,7 +70,7 @@ function onRender(){
    slot.innerHTML='<strong>Trainingsprotokoll</strong><p>Zum Aufzeichnen von Datum, Uhrzeit und Person zuerst anmelden.</p>';
    return;
  }
- const n=Number(detail.dataset.id);
+ const n=exerciseId;
  if(!(n>=1&&n<=12))return;
  slot.innerHTML='<h2>Übung protokollieren</h2><p>Nach der Durchführung hier bestätigen. Der Zeitpunkt wird von Supabase gespeichert; im gemeinsamen Kalender sehen beide, wer die Übung ausgeführt hat.</p><button type="button" class="done-button" id="abbyLogExercise" data-id="'+n+'" '+(logging?'disabled':'')+'>✓ Übung jetzt protokollieren</button>'+(logging?'<p>Speichere …</p>':'');
 }
@@ -127,9 +127,9 @@ area.addEventListener('click',async e=>{
    render();
  }
 });
-detail.addEventListener('click',async e=>{
+main.addEventListener('click',async e=>{
  const b=e.target.closest('#abbyLogExercise');if(!b)return;
- try{await record(b.dataset.id)}catch(err){message='Übung nicht gespeichert: '+(err.message||'Fehler');alert(message);render()}
+ try{await record(b.dataset.id)}catch(err){message='Übung nicht gespeichert: '+(err.message||'Fehler');showNote(message);render()}
 });
 window.abbyShared={render,onRender,onSessionChanged,refresh};
 onSessionChanged();

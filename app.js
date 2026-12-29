@@ -39,7 +39,7 @@ state.month=state.selected.slice(0,7);
 function save(imported=false){
  tipIndex=null;
  if(window.abbyCloud?.onLocalSave(imported))return;
- try{localStorage.setItem(KEY,JSON.stringify({start:state.start,selected:state.selected,schedule:state.schedule,done:state.done}))}catch{alert("Gerätespeicher voll. Bitte Sicherung erstellen.")}
+ try{localStorage.setItem(KEY,JSON.stringify({start:state.start,selected:state.selected,schedule:state.schedule,done:state.done}))}catch{showNote("Gerätespeicher voll. Bitte Sicherung erstellen.")}
 }
 // Keep the original first six weeks, then rotate independently of month and DST.
 function baseSession(date){
@@ -80,7 +80,7 @@ function changeLabel(date){
  if(edit.reason)return "Abgesagt · "+edit.reason;
  return "Verschoben vom "+fmt(src);
 }
-const planner=document.getElementById("planner");
+let exerciseId=1, returnDate=null;
 let editing=null;
 function available(date){
  return valid(date)&&date>=TODAY&&date>=state.start&&!state.done[date]&&!baseSession(date)&&origin(date)===date;
@@ -89,8 +89,7 @@ function openPlanner(action){
  const date=state.selected,src=origin(date);
  if(!sessionFor(date)||state.done[date])return;
  editing={action,date,src,month:(date<TODAY?TODAY:date).slice(0,7),context:planContext()};
- drawPlanner();
- planner.showModal();
+ go(19);
 }
 function planContext(){
  return JSON.stringify([window.abbyCloud?.getUser()?.id,window.abbyCloud?.getOwner?.(),state.start,state.schedule]);
@@ -98,7 +97,7 @@ function planContext(){
 function drawPlanner(){
  const {action,month,date,target}=editing;
  const move=action==="move";
- let body='<form method="dialog"><button class="mini-icon-button closeDetail" aria-label="Schließen">×</button></form><h2 id="plannerTitle">Training '+(move?'verschieben':'absagen')+'</h2><p>'+esc(fmt(date))+'</p>';
+ let body='<p>'+esc(fmt(date))+'</p>';
  if(move){
   const first=month+"-01",offset=(asDate(first).getDay()+6)%7;
   body+='<div class="calendar-head"><strong>'+asDate(first).toLocaleDateString('de-DE',{month:'long',year:'numeric'})+'</strong><div class="month-controls"><button class="mini-icon-button" data-flip="-1" aria-label="Monat zurück" '+(month<=TODAY.slice(0,7)?'disabled':'')+'>‹</button><button class="mini-icon-button" data-flip="1" aria-label="Monat vor">›</button></div></div><div class="weekdays">'+['Mo','Di','Mi','Do','Fr','Sa','So'].map(s=>'<span>'+s+'</span>').join('')+'</div><div class="calendar-grid">';
@@ -109,18 +108,20 @@ function drawPlanner(){
   body+='</div><p>'+(target?'Neuer Termin · '+fmt(target):'Wähle einen freien Tag ab heute.')+'</p>';
   if(target&&[-1,1].some(n=>{const d=plus(target,n);return d!==date&&(sessionFor(d)||state.done[d])}))body+='<p class="warning">Direkt davor oder danach liegt ein Training. Plane möglichst einen Ruhetag dazwischen ein.</p>';
  }else{
-  body+='<fieldset><legend>Warum fällt das Training aus?</legend>'+reasons.map((r,i)=>'<label><input type="radio" name="reason" value="'+i+'">'+r+'</label>').join('')+'</fieldset>';
+  body+='<fieldset><legend>Warum fällt das Training aus?</legend>'+reasons.map((r,i)=>'<label><input type="radio" name="reason" value="'+i+'" '+(editing.reason===r?"checked":"")+'>'+r+'</label>').join('')+'</fieldset>';
  }
- planner.innerHTML=body+'<button class="primary-button" data-apply disabled>'+(move?'Termin verschieben':'Training absagen')+'</button>';
- if(target)planner.querySelector('[data-apply]').disabled=false;
+ return body+'<button class="primary-button" data-apply '+(target||editing.reason?'':'disabled')+'>'+(move?'Termin verschieben':'Training absagen')+'</button>';
 }
-planner.addEventListener("change",e=>{
- if(e.target.name==="reason"){editing.reason=reasons[e.target.value];planner.querySelector('[data-apply]').disabled=!editing.reason}
+function refreshPlanner(){
+ document.getElementById("planner").innerHTML=drawPlanner();
+}
+document.addEventListener("change",e=>{
+ if(e.target.name==="reason"){editing.reason=reasons[e.target.value];main.querySelector('[data-apply]').disabled=!editing.reason}
 });
 function applyPlan(){
  const {context,date,src,reason,target,action}=editing;
  if(context!==planContext()||state.selected!==date||state.done[date]||!sessionFor(date)){
-  planner.close();alert('Der Plan hat sich geändert. Bitte wähle den Termin erneut.');return;
+  go(parentPage());showNote('Der Plan hat sich geändert. Bitte wähle den Termin erneut.');return;
  }
  if(action==="move"){
   if(!available(target))return;
@@ -130,8 +131,7 @@ function applyPlan(){
   if(!reasons.includes(reason))return;
   state.schedule[src]={...state.schedule[src],reason};
  }
- planner.close();save();render();
- if(state.page===10&&window.history)history.replaceState({...history.state,date:state.selected},'');
+ save();returnDate=state.selected;go(parentPage());
 }
 function planActions(date){
  const src=origin(date),edit=state.schedule[src],label=changeLabel(date);
@@ -179,7 +179,7 @@ function focusPlan(){
 }
 function refreshDay(){
  if(TODAY===iso(new Date()))return;
- TODAY=iso(new Date());if(state.page!==10)focusPlan();if(!state.page)render();
+ TODAY=iso(new Date());if(![10,18,19].includes(state.page))focusPlan();if(!state.page)render();
 }
 let midnightTimer;
 function watchDate(){
@@ -193,9 +193,9 @@ function watchDate(){
 document.addEventListener("visibilitychange",watchDate);
 window.addEventListener("pageshow",watchDate);
 watchDate();
-const detail=document.getElementById("detail");
+
 function exerciseList(){
- return '<h1>Übungen</h1><img class="banner" src="./assets/abby-uebungen.webp" alt="Abby läuft fröhlich über eine Blumenwiese">'+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
+ return pageHeading(2)+'<img class="banner" src="./assets/abby-uebungen.webp" alt="Abby läuft fröhlich über eine Blumenwiese">'+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
 function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp'+(ex.id===12?'?v=18':'')+'" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
@@ -214,7 +214,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 22 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 23 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -307,9 +307,10 @@ const pages=[
  ["Gemeinsamer Trainingsplan",5],["Datensicherung",5],["Training",0],
  ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
  ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
- ["Face ID und Passkeys",7]
+ ["Face ID und Passkeys",7],["Übung",2],["Termin",0]
 ];
 const helpText={
+ 2:["Tippe auf eine Übung, um die Anleitung und die Dosierung zu öffnen. Mit dem Pfeil kommst du zur Liste zurück.","Mit „Nächster Impuls“ blätterst du durch die Anregungen für euer Training."],
  0:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Wähle einen Tag im Kalender aus, um die Übungen zu sehen. Der Punkt steht für ein geplantes Training, das Häkchen für eine erledigte Einheit.","„Nächste Einheit“ öffnet den ersten noch offenen Trainingstag ab heute. Reguläre Trainingstage sind Montag, Mittwoch und Freitag. Unter der Einheit kannst du verschieben (↗) oder mit Grund absagen (×).","Markiere die ganze Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der Anleitung separat protokollieren."],
  4:["Hier siehst du abgeschlossene Einheiten und einzeln protokollierte Übungen. Tippe auf einen Trainingstag, um seine Übungen zu öffnen.","Bei einem gemeinsamen Plan siehst du auch, wer wann trainiert hat. Bei importierten Häkchen kann die Uhrzeit fehlen."],
  5:["Unter „Anmeldung“ kannst du dich per Passkey, E-Mail-Link oder Passwort anmelden. Ohne Anmeldung bleiben die Daten auf diesem Gerät.","Mit einem Konto synchronisiert AbbyTraining deine Einträge über Supabase. Unter „Gemeinsamer Trainingsplan“ kannst du eine zweite Person einladen oder einen Code einlösen."],
@@ -326,11 +327,81 @@ const helpText={
  16:["Gib deinen Anzeigenamen und den Code der anderen Person ein. Der Code gilt 48 Stunden und kann nur einmal verwendet werden."],
  17:["Mit einem Passkey kannst du dich beispielsweise per Face ID anmelden. Hinterlege nach Möglichkeit einen zweiten Passkey. Die Anmeldung per E-Mail bleibt verfügbar."]
 };
+function identity(){
+ const cloud=window.abbyCloud,user=cloud?.getUser();
+ const member=cloud?.data()?.members?.find(m=>m.member_id===user?.id)||cloud?.getGroupInfo?.();
+ const meta=user?.user_metadata||{};
+ const name=user?[member?.display_name,meta.full_name,meta.name,meta.display_name].find(v=>typeof v==="string"&&v.trim())?.trim():"Gast";
+ const label=name||user?.email?.split("@")[0]||"Profil";
+ const parts=label.split(/[\s._-]+/).filter(Boolean);
+ const initials=(parts.length>1?parts[0][0]+parts.at(-1)[0]:Array.from(label).slice(0,2).join("")).toLocaleUpperCase("de");
+ return {name:name||"Nicht hinterlegt",user,initials:user?initials:"G"};
+}
+function profileButton(){
+ return '<button class="profile-button" aria-label="Mein Profil" aria-haspopup="dialog" data-profile><span>'+esc(identity().initials)+'</span></button>';
+}
+function profileContent(){
+ const {name,user}=identity(), cloud=window.abbyCloud;
+ const lookup=cloud?.personalDays?.();
+ const rows=Object.keys(state.done).filter(d=>valid(d)&&state.done[d]).map(date=>{
+  const row=lookup?.(date);
+  if(user&&(!row||row.actor_id!==user.id||row.imported))return null;
+  const stamp=Date.parse(row?.performed_at);
+  return {date,stamp:Number.isFinite(stamp)?stamp:asDate(date).getTime(),time:Number.isFinite(stamp)};
+ }).filter(Boolean).sort((a,b)=>b.stamp-a.stamp);
+ const when=r=>r.time?new Date(r.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):asDate(r.date).toLocaleDateString('de-DE',{dateStyle:'medium'});
+ const field=(k,v)=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>';
+ return '<dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
+ field("Letztes Training",rows.length?when(rows[0]):"Noch kein Training")+
+ field("Durchgeführte Trainings",rows.length)+'</dl>'+
+ (rows.length?'<details><summary>Trainingstage anzeigen</summary><ul>'+rows.map(r=>'<li>'+esc(when(r))+'</li>').join("")+'</ul></details>':'')+
+ '<p class="profile-note">'+(user?"Gezählt werden deine abgeschlossenen Einheiten im aktuellen Plan. Einzelübungen und Importe ohne Zuordnung zählen nicht mit.":"Hier siehst du die abgeschlossenen Einheiten auf diesem Gerät. Über Einstellungen kannst du dich anmelden.")+'</p>';
+}
+function refreshProfile(){
+ document.querySelectorAll('.profile-button span').forEach(el=>el.textContent=identity().initials);
+ if(infoDialog.open&&infoDialog.dataset.profile){
+  const area=document.getElementById('infoText'),expanded=area.querySelector('details')?.open;
+  area.innerHTML=profileContent();
+  if(expanded&&area.querySelector('details'))area.querySelector('details').open=true;
+ }
+}
+function showNote(message){
+ delete infoDialog.dataset.profile;
+ document.getElementById('infoTitle').textContent="Hinweis";
+ document.getElementById('infoText').textContent=message;
+ infoDialog.showModal();
+}
+function openProfile(){
+ infoDialog.dataset.profile="1";
+ document.getElementById('infoTitle').textContent="Mein Profil";
+ document.getElementById('infoText').innerHTML=profileContent();
+ infoDialog.showModal();
+ infoDialog.scrollTop=0;
+}
+let cancelQuestion;
+function askInline(message){
+ cancelQuestion?.();
+ const box=document.createElement('section');
+ box.className='card question';
+ box.innerHTML='<p></p><div class="plan-actions"><button>Abbrechen</button><button>Bestätigen</button></div>';
+ box.querySelector('p').textContent=message;
+ main.prepend(box);
+ box.scrollIntoView({block:'nearest'});
+ box.querySelector('button').focus({preventScroll:true});
+ return new Promise(resolve=>{
+  function finish(result){box.remove();cancelQuestion=null;resolve(result)}
+  cancelQuestion=()=>finish(false);
+  box.querySelector('button').onclick=cancelQuestion;
+  box.querySelector('button:last-child').onclick=()=>finish(true);
+ });
+}
+
 function pageHeading(p,title=pages[p][0]){
- return `<div class="title-row"><h1 class="page-title">${esc(title)}</h1><button type="button" class="info" data-info="${p}" aria-label="Info zu ${esc(title)}" aria-haspopup="dialog"></button></div>`;
+ return `<div class="title-row"><h1 class="page-title">${esc(title)}</h1><button type="button" class="info" data-info="${p}" aria-label="Info zu ${esc(title)}" aria-haspopup="dialog"></button>${tabs.includes(p)?profileButton():""}</div>`;
 }
 const infoDialog=document.getElementById("infoDialog");
 function openInfo(p){
+ delete infoDialog.dataset.profile;
  document.getElementById("infoTitle").textContent=pages[p][0];
  document.getElementById("infoText").innerHTML=helpText[p].map(t=>'<p>'+esc(t)+'</p>').join("");
  infoDialog.showModal();
@@ -348,11 +419,13 @@ function content(p){
  case 1:return renderIntro();
  case 2:return exerciseList();
  case 4:return heading+'<section id="historyList" class="card info-card"></section>';
- case 5:return heading+'<div class="card menu">'+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
+ case 5:return heading+'<div class="card menu"><button class="menu-row" data-profile aria-haspopup="dialog">Mein Profil<b aria-hidden="true">›</b></button>'+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
  case 6:return heading+(window.reminderForm?.()||"");
  case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
  case 9:return heading+renderAccountTools();
+ case 18:return '<article class="exercise-page">'+renderExercise(exerciseId)+'</article>';
+ case 19:return '<h1>Training '+(editing.action==="move"?"verschieben":"absagen")+'</h1><section id="planner" class="card">'+drawPlanner()+'</section>';
  case 10:return '<p class="eyebrow">Trainingseinheit</p>'+pageHeading(10,fmt(state.selected))+dayCard(false);
  default:return heading;
  }
@@ -361,7 +434,9 @@ function go(n,push=true){
  if(!pages[n])return;
  if(push&&window.history&&n!==state.page){
    if(parentPage()===n&&history.state?.from===n){history.back();return}
-   history.pushState({page:n,date:state.selected,from:state.page},"");
+   history.replaceState({...history.state,scroll:window.scrollY},"");
+   history.pushState({page:n,date:state.selected,from:state.page,exercise:exerciseId,
+     edit:n===19?{action:editing.action,date:editing.date}:null,tab:tabs.includes(n)?n:history.state?.tab??0},"");
  }
  state.page=n;
  render();
@@ -370,17 +445,32 @@ function go(n,push=true){
  main.focus?.({preventScroll:true});
 }
 if(window.history){
- history.replaceState({page:0},"");
+ history.scrollRestoration="manual";
+ history.replaceState({page:0,tab:0},"");
  window.addEventListener("popstate",e=>{
-   if(planner.open)planner.close();
-   if(detail.open)detail.close();
+
    if(infoDialog.open)infoDialog.close();
-   if(e.state?.page===10&&valid(e.state.date))selectDate(e.state.date);
-   go(e.state?.page||0,false);
+   const entry=e.state||{};
+   if(entry.page===18)exerciseId=entry.exercise;
+   if(entry.page===19){
+    const date=entry.edit?.date;
+    if(!valid(date)||state.done[date]||!sessionFor(date)){
+     history.back();return;
+    }
+    editing={...entry.edit,src:origin(date),month:(date<TODAY?TODAY:date).slice(0,7),context:planContext()};
+    selectDate(date);
+   }
+   if(returnDate){
+    selectDate(returnDate);
+    history.replaceState({...entry,date:returnDate},"");returnDate=null;
+   }else if(entry.page===10&&valid(entry.date))selectDate(entry.date);
+   go(entry.page||0,false);
+   if(entry.scroll)window.scrollTo({top:entry.scroll,behavior:"instant"});
  });
 }
 function parentPage(){
  const from=window.history?.state?.from;
+ if([18,19].includes(state.page)&&from!==undefined)return from;
  if((state.page===10&&from===4)||(state.page===7&&[0,8,9].includes(from)))return from;
  return pages[state.page][1];
 }
@@ -392,9 +482,10 @@ function step(dir){
 }
 function selectDate(d){state.selected=d;state.month=d.slice(0,7)}
 function subnav(title,attrs){
- return `<div class="subnav"><button type="button" class="back-link" ${attrs} aria-label="Zurück zu ${esc(title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><strong>${esc(title)}</strong></div>`;
+ return `<div class="subnav"><button type="button" class="back-link" ${attrs} aria-label="Zurück zu ${esc(title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><strong>${esc(title)}</strong>${profileButton()}</div>`;
 }
 function render(){
+ cancelQuestion?.();
  const p=state.page,parent=parentPage(),panel=document.getElementById("cloudPanel");
  if(panel.parentNode===main)main.before(panel);
  const back=parent===undefined?"":subnav(pages[parent][0],'data-go="'+parent+'"');
@@ -403,7 +494,8 @@ function render(){
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
  if(p===9)cloudBackup();
- let tab=p===10&&parent===4?4:p;
+ if(p===18)window.abbyShared?.onRender();
+ let tab=[18,19].includes(p)?(window.history?.state?.tab??parent):p===10&&parent===4?4:p;
  while(pages[tab][1]!==undefined)tab=pages[tab][1];
  ["navHome","navExercises","navHistory","navSettings"].forEach((id,i)=>document.getElementById(id).setAttribute("aria-current",tab===tabs[i]?"page":"false"));
 }
@@ -412,17 +504,15 @@ document.getElementById("navHome").addEventListener("click",()=>go(0));
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.plan){openPlanner(b.dataset.plan);return}
- if(b.dataset.flip){editing.month=monthBy(editing.month,+b.dataset.flip);editing.target=null;drawPlanner();return}
- if(b.dataset.pick){editing.target=b.dataset.pick;drawPlanner();planner.querySelector('[data-apply]').focus();return}
+ if(b.dataset.flip){editing.month=monthBy(editing.month,+b.dataset.flip);editing.target=null;refreshPlanner();return}
+ if(b.dataset.pick){editing.target=b.dataset.pick;refreshPlanner();main.querySelector('[data-apply]').focus();return}
  if(b.dataset.apply!==undefined){applyPlan();return}
  if(b.dataset.restore){restorePlan(b.dataset.restore);return}
  if(b.dataset.tip!==undefined){tipIndex=+b.dataset.tip;b.closest('.encouragement').outerHTML=encouragement();main.querySelector('[data-tip]').focus({preventScroll:true});return}
  if(b.dataset.info!==undefined){openInfo(+b.dataset.info);return}
- if(b.dataset.close){detail.close();return}
+ if(b.dataset.profile!==undefined){openProfile();return}
  if(b.dataset.go){go(+b.dataset.go);return}
- if(b.dataset.exercise){detail.dataset.id=b.dataset.exercise;
- detail.innerHTML=subnav(pages[state.page][0],'data-close="1"')+renderExercise(+b.dataset.exercise);
- window.abbyShared?.onRender();detail.showModal();detail.scrollTop=0;return}
+ if(b.dataset.exercise){exerciseId=+b.dataset.exercise;go(18);return}
  if(b.hasAttribute("data-today")||b.dataset.month||b.dataset.date){
    if(b.dataset.month)state.month=monthBy(state.month,+b.dataset.month);
    else selectDate(b.dataset.date||TODAY);
@@ -433,7 +523,7 @@ document.addEventListener("click",e=>{
  }
  if(b.dataset.unit||b.dataset.day){selectDate(b.dataset.unit||b.dataset.day);go(10);return}
 
- if(b.dataset.toggle){const v=b.dataset.toggle;if(!sessionFor(v)&&!state.done[v])return;if(v>TODAY){alert("Diese Einheit liegt noch in der Zukunft.");return}state.done[v]=!state.done[v];save();render();return}
+ if(b.dataset.toggle){const v=b.dataset.toggle;if(!sessionFor(v)&&!state.done[v])return;if(v>TODAY){showNote("Diese Einheit liegt noch in der Zukunft.");return}state.done[v]=!state.done[v];save();render();return}
  if(["saveCloud","downloadCloud"].includes(b.id)){cloudBackup(b.id);return}
  if(b.id==="exportButton"){
    const data=window.abbyCloud?.data();
@@ -442,12 +532,12 @@ document.addEventListener("click",e=>{
  }
  if(b.id==="importButton"){importInput.click();return}
 });
-document.addEventListener("change",e=>{
+document.addEventListener("change",async e=>{
  if(e.target.id!=="startDate")return;
  if(valid(e.target.value)){
    const newStart=monday(e.target.value);
    if(newStart!==state.start){
-     if((Object.keys(state.schedule).length||Object.values(state.done).some(Boolean))&&!confirm("Das neue Startdatum ändert die Übungsauswahl und entfernt Terminänderungen vor dem neuen Start. Fortfahren?")){
+     if((Object.keys(state.schedule).length||Object.values(state.done).some(Boolean))&&!await askInline("Das neue Startdatum ändert die Übungsauswahl und entfernt Terminänderungen vor dem neuen Start. Fortfahren?")){
        e.target.value=state.start;return;
      }
      state.start=newStart;state.schedule=cleanSchedule(state.schedule);state.selected=state.start;state.month=state.start.slice(0,7);save();
@@ -463,14 +553,14 @@ importInput.addEventListener("change",async e=>{
   if(f.size>5000000)throw Error("too large");
   const p=JSON.parse(await f.text());
   if(p.version!==1||!valid(p.start)||!p.done||typeof p.done!=="object"||Array.isArray(p.done))throw Error("format");
-  if(!confirm("Startdatum, Terminänderungen und Kalenderhäkchen ersetzen? Personenprotokolle bleiben unverändert."))return;
-  state.start=monday(p.start);state.schedule=cleanSchedule(p.schedule);state.selected=valid(p.selected)?p.selected:state.start;state.month=state.selected.slice(0,7);state.done=Object.fromEntries(Object.entries(p.done).filter(([d,v])=>valid(d)&&v===true));save(true);render();alert("Sicherung eingelesen");
- }catch(err){alert("Die Sicherung konnte nicht gelesen werden.")}finally{e.target.value=""}
+  if(!await askInline("Startdatum, Terminänderungen und Kalenderhäkchen ersetzen? Personenprotokolle bleiben unverändert."))return;
+  state.start=monday(p.start);state.schedule=cleanSchedule(p.schedule);state.selected=valid(p.selected)?p.selected:state.start;state.month=state.selected.slice(0,7);state.done=Object.fromEntries(Object.entries(p.done).filter(([d,v])=>valid(d)&&v===true));save(true);render();showNote("Sicherung eingelesen");
+ }catch(err){showNote("Die Sicherung konnte nicht gelesen werden.")}finally{e.target.value=""}
 });
 let touch=null;
 main.addEventListener("touchstart",e=>{if(e.touches.length!==1){touch=null;return}touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 main.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
-document.addEventListener("keydown",e=>{if(planner.open||infoDialog.open||detail.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.target.closest("select,.cal-day"))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+document.addEventListener("keydown",e=>{if(infoDialog.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.target.closest("select,.cal-day"))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 focusPlan();
 
 
