@@ -10,7 +10,7 @@ const user=()=>cloud()?.getUser?.();
 const membership=()=>cloud()?.getGroupInfo?.();
 const owner=()=>cloud()?.getOwner?.();
 let members=[],events=[],invite='',message='',pending=false,logging=false,lastUserId='',loaded=false;
-const exerciseName=id=>(typeof EXERCISES!=='undefined'&&EXERCISES[id-1]?.title)||('Übung '+id);
+const exerciseName=exerciseTitle;
 const dateFormatter=new Intl.DateTimeFormat('de-AT',{dateStyle:'medium'});
 const timeFormatter=new Intl.DateTimeFormat('de-AT',{dateStyle:'medium',timeStyle:'short'});
 const displayDate=date=>{try{return dateFormatter.format(new Date(date+'T12:00:00'))}catch{return date}};
@@ -65,14 +65,10 @@ function render(){
 function onRender(){
  const slot=document.getElementById('abbyExerciseTracking');
  if(!slot)return;
- const m=membership(),auth=user();
- if(!auth){
-   slot.innerHTML='<strong>Trainingsprotokoll</strong><p>Zum Aufzeichnen von Datum, Uhrzeit und Person zuerst anmelden.</p>';
-   return;
- }
  const n=exerciseId;
- if(!(n>=1&&n<=12))return;
- slot.innerHTML='<h2>Übung protokollieren</h2><p>Nach der Durchführung hier bestätigen. Der Zeitpunkt wird von Supabase gespeichert; im gemeinsamen Kalender sehen beide, wer die Übung ausgeführt hat.</p><button type="button" class="done-button" id="abbyLogExercise" data-id="'+n+'" '+(logging?'disabled':'')+'>✓ Übung jetzt protokollieren</button>'+(logging?'<p>Speichere …</p>':'');
+ if(!EXERCISES[n-1])return;
+ slot.innerHTML='<div class="title-row"><h2>Übung protokollieren</h2><button class="info" type="button" data-info="18" aria-label="Info zum Protokollieren" aria-haspopup="dialog"></button></div><div class="log-action">'+
+  (user()?'<button type="button" class="done-button" id="abbyLogExercise" data-id="'+n+'">✓ Übung jetzt protokollieren</button>':'<button class="secondary-button" data-go="7">Zum Protokollieren anmelden</button>')+'</div>';
 }
 async function refresh(){render()}
 async function onSessionChanged(){
@@ -105,7 +101,7 @@ async function rename(form){
 async function record(id){
  if(!user()||!EXERCISES[id-1])return;
  cloud().log(Number(id));
- document.getElementById('abbyExerciseTracking').innerHTML='<strong>✓ Lokal erfasst · '+esc(new Date().toLocaleTimeString('de-DE'))+'</strong>';
+ document.querySelector('#abbyExerciseTracking .log-action').innerHTML='<strong>✓ Lokal erfasst · '+esc(new Date().toLocaleTimeString('de-DE'))+'</strong>';
 }
 area.addEventListener('submit',async e=>{
  const form=e.target;

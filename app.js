@@ -4,15 +4,14 @@ const EXERCISES=[
 {id:1,title:"Kopf nach oben laufen",level:"Leicht",equipment:"Ohne Hilfsmittel",goal:"Aktive, kontrollierte Schritte aus der Hinterhand.",dose:"5–10 ruhige Schritte, 2–3 Durchgänge",steps:["Neben dem Hund in ruhigem Schritttempo gehen.","Leckerli ein wenig vor und oberhalb der Nase führen.","Kopf sanft aufrichten lassen, ohne den Hals zu überstrecken.","Kurze Strecke gehen, dann loben und pausieren."],tip:"Der Kopf bleibt möglichst natürlich; kein extremes Hochziehen."},
 {id:2,title:"Kopf nach oben stehen",level:"Leicht",equipment:"Ohne Hilfsmittel",goal:"Stabiler und möglichst symmetrischer Stand.",dose:"3 × 3–5 Sekunden",steps:["Hund gerade auf einer rutschfesten Matte stehen lassen.","Alle vier Pfoten bleiben vollständig auf dem Boden; Hinterbeine parallel.","Leckerli wenige Zentimeter oberhalb der Nase anbieten.","Drei bis fünf Sekunden ruhig stehen lassen und belohnen."],tip:"Wichtig: Bei dieser Übung bleiben ausdrücklich alle vier Pfoten auf dem Boden."},
 {id:3,title:"Gewichtsverlagerung im Stand",level:"Leicht",equipment:"Ohne Hilfsmittel",goal:"Kleine, kontrollierte Lastwechsel.",dose:"3–5 kleine Verlagerungen je Seite",steps:["Hund gerade und entspannt hinstellen.","Leckerli nur wenige Zentimeter nach links oder rechts führen.","Gewicht sanft verlagern lassen, Pfoten bleiben möglichst am Platz.","Zur Mitte zurückkehren und Seite wechseln."],tip:"Kein starkes Verdrehen oder Überstrecken."},
-{id:4,title:"Kopf nach oben – auf drei Beinen",level:"Mittel",equipment:"Ohne Hilfsmittel",goal:"Kurzzeitige Stabilität und Balance auf drei Beinen.",dose:"2 × 1–3 Sekunden je Seite",steps:["Erst trainieren, wenn Übung 2 stabil und schmerzfrei gelingt.","Ein Vorderbein ganz kurz sanft entlasten, niemals daran ziehen.","Mit Leckerli eine ruhige Kopfhaltung unterstützen.","Pfote absetzen, Pause machen und Seite wechseln."],tip:"Für Senioren nur nach Rücksprache mit der Tierphysiotherapie; sonst auslassen."},
+{id:4,title:"Kopf nach oben – auf drei Beinen",level:"Mittel",equipment:"Ohne Hilfsmittel",goal:"Kurzzeitige Stabilität und Balance auf drei Beinen.",dose:"2 × 1–3 Sekunden je Seite",steps:["Ein Vorderbein ganz kurz sanft entlasten, niemals daran ziehen.","Mit Leckerli eine ruhige Kopfhaltung unterstützen.","Pfote absetzen, Pause machen und Seite wechseln."],tip:"Erst trainieren, wenn Übung 2 stabil und schmerzfrei gelingt."},
 {id:5,title:"Sitz – Steh (kontrolliert)",level:"Mittel",equipment:"Ohne Hilfsmittel",goal:"Kraft der Hinterhand beim langsamen Aufstehen.",dose:"2–4 kontrollierte Wiederholungen",steps:["Hund auf rutschfestem Boden gerade sitzen lassen.","Mit Leckerli langsam zum Aufstehen motivieren.","Gerades, kontrolliertes Aufstehen ohne Wegkippen fördern.","Im Stand belohnen und kurz pausieren."],tip:"Bei Knie-, Hüft- und Rückenproblemen erst fachlich abklären."},
 {id:6,title:"Rückwärts gehen",level:"Mittel",equipment:"Ohne Hilfsmittel",goal:"Hinterpfoten bewusst platzieren und koordinieren.",dose:"2–4 langsame Schritte, 2 Durchgänge",steps:["Vor dem Hund stehen und freie Fläche hinter ihm lassen.","Langsam mit dem Leckerli auf ihn zugehen, ohne zu drängen.","Zwei bis vier gerade Schritte rückwärts fördern.","Kurz stehen bleiben und entspannt vorwärts auflösen."],tip:"Wenn es unkoordiniert wird, reicht ein einzelner guter Schritt."},
 {id:7,title:"Vorderpfoten erhöht",level:"Leicht–Mittel",equipment:"Feste Erhöhung",goal:"Ruhiger Stand mit leichter Belastungsverschiebung nach hinten.",dose:"2–3 × 3–5 Sekunden",steps:["Niedrige, breite, feste und rutschfeste Erhöhung bereitstellen.","Beide Vorderpfoten darauf stellen lassen.","Hinterpfoten bleiben parallel auf festem Boden.","Kurz ruhig stehen lassen und langsam absteigen."],tip:"Starte auf festem Untergrund, nicht sofort auf einem Wackelkissen."},
-{id:8,title:"Cavaletti laufen",level:"Leicht–Mittel",equipment:"Niedrige Stange",goal:"Kontrolliertes Anheben und Überführen der Hinterbeine.",dose:"2–4 ruhige Überquerungen",steps:["Mit sehr niedriger Stange beginnen, eventuell deutlich unter 10 cm.","Den Hund gerade und langsam darüber laufen lassen, nicht springen.","Jedes Hinterbein soll einzeln über die Stange steigen, nicht darauf treten.","Optional hinter den Vorderbeinen kurz stoppen und weitergehen."],tip:"Hinterpfoten nicht auf der Stange abstellen. Höhe nur bei sauberem Ablauf steigern."},
+{id:8,title:"Cavaletti laufen",level:"Leicht–Mittel",equipment:"Niedrige Stange",goal:"Kontrolliertes Anheben und Überführen der Hinterbeine.",dose:"2–4 ruhige Überquerungen",steps:["Mit sehr niedriger Stange beginnen, eventuell deutlich unter 10 cm.","Den Hund gerade und langsam darüber laufen lassen, nicht springen.","Jedes Hinterbein soll einzeln über die Stange steigen, nicht darauf treten.","Optional hinter den Vorderbeinen kurz stoppen und weitergehen.","Optional: Wenn Abby sicher und ohne Springen über die Stange geht, setze sie beim nächsten Training ein kleines Stück höher."],tip:"Hinterpfoten nicht auf der Stange abstellen. Höhe nur bei sauberem Ablauf steigern."},
 {id:9,title:"Vorderbeine auf Stabilitätskissen",level:"Mittel",equipment:"Stabilitätskissen",goal:"Balance bei leicht erhöhter Beanspruchung der Hinterhand.",dose:"2 × 2–4 Sekunden",steps:["Flaches, wenig nachgiebiges Kissen rutschfest fixieren.","Beide Vorderpfoten vorsichtig auf das Kissen führen.","Hinterpfoten bleiben gerade und parallel auf festem Boden.","Kurz halten, ruhig absteigen und belohnen."],tip:"Erst feste Erhöhung sicher beherrschen; bei Schwanken vereinfachen."},
-{id:10,title:"Hinterbeine auf Stabilitätskissen",level:"Fortgeschritten",equipment:"Stabilitätskissen",goal:"Hinterhand-Propriozeption unter Balanceanspruch.",dose:"Nur angeleitet, 1–2 sehr kurze Haltephasen",steps:["Erst nach Freigabe durch Tierphysiotherapie ausprobieren.","Rutschfest gesichertes, flaches Kissen verwenden.","Beide Hinterpfoten vorsichtig auf dem Kissen platzieren.","Bei Unsicherheit sofort auf festen Boden zurückgehen."],tip:"Nicht Teil des normalen 6-Wochen-Kalenderplans für einen 12-jährigen Hund."},
-{id:11,title:"Drehen um das Kissen",level:"Fortgeschritten",equipment:"Stabilitätskissen / festes Target",goal:"Kleine, kontrollierte Schritte der Hinterpfoten.",dose:"Nur angeleitet, 1–2 kleine Schritte je Richtung",steps:["Vorderpfoten zuerst auf einem festen Target platzieren.","Mit Leckerli eine minimale Seitwärtsbewegung anleiten.","Beide Vorderpfoten bleiben auf dem Kissen; die Hinterpfoten gehen Schritt für Schritt außen darum herum.","Nach kleinen Schritten belohnen, beide Richtungen berücksichtigen."],tip:"Zunächst auf festem Target; Wackelkissen nur mit fachlicher Freigabe."},
-{id:12,title:"Vorderpfoten erhöht + im Kreis drehen",level:"Fortgeschritten",equipment:"Flaches, rutschfestes Podest und Leckerlis",goal:"Abby folgt dem Leckerli in beide Richtungen um das Podest. Beide Vorderpfoten bleiben oben, die Hinterpfoten gehen seitwärts im Kreis.",steps:["Lass Abby beide Vorderpfoten auf das stabile Podest stellen. Belohne sie, sobald sie ruhig steht.","Halte ein Leckerli dicht vor ihre Nase. Führe es langsam ein kleines Stück zur Seite, bis Abby mit den Hinterpfoten einen Seitwärtsschritt um das Podest macht.","Belohne den Schritt sofort. Beide Vorderpfoten bleiben auf dem Podest und dürfen sich dort mitdrehen. Führe Abby Schritt für Schritt in einem kleinen Bogen weiter.","Mach eine Pause und wiederhole die Übung in die andere Richtung. Übe im und gegen den Uhrzeigersinn."],dose:"Nur nach Freigabe durch Abbys Tierphysiotherapie. Ein einzelner Schritt je Richtung genügt.",tip:"Steigt eine Vorderpfote ab, unterbrich die Übung. Die Pfoten nie festhalten und keinen vollen Kreis erzwingen. Bei Rutschen oder Unbehagen abbrechen."}
+{id:10,title:"Hinterbeine auf Stabilitätskissen",level:"Fortgeschritten",equipment:"Stabilitätskissen",goal:"Abby spürt besser, wo ihre Hinterpfoten stehen, und übt, das Gleichgewicht zu halten.",dose:"1–2 sehr kurze Haltephasen",steps:["Erst nach Freigabe durch Tierphysiotherapie ausprobieren.","Rutschfest gesichertes, flaches Kissen verwenden.","Beide Hinterpfoten vorsichtig auf dem Kissen platzieren.","Bei Unsicherheit sofort auf festen Boden zurückgehen."],tip:"Nicht Teil des normalen 6-Wochen-Kalenderplans für einen 12-jährigen Hund."},
+{id:11,title:"Drehen um das Kissen",level:"Fortgeschritten",equipment:"Festes Kissen und Leckerlis",goal:"Abby setzt die Hinterpfoten seitwärts um das Kissen. Die Vorderpfoten bleiben oben.",dose:"1–2 kleine Schritte je Richtung",steps:["Lass Abby beide Vorderpfoten auf ein flaches, festes und rutschfestes Kissen stellen.","Halte ein Leckerli vor ihre Nase. Führe es langsam zur Seite, bis die Hinterpfoten einen kleinen Schritt im Uhrzeigersinn um das Kissen machen.","Belohne den Schritt. Beide Vorderpfoten bleiben auf dem Kissen und dürfen sich dort mitdrehen.","Mach eine Pause. Führe das Leckerli zur anderen Seite, sodass die Hinterpfoten gegen den Uhrzeigersinn um das Kissen gehen."],tip:"Lass die Pfoten frei. Steigt Abby ab oder rutscht sie, unterbrich die Übung. Ein kleiner Bogen reicht. Ein Wackelkissen erst nach fachlicher Freigabe verwenden."}
 ];
 const WEEKS=[
 [[1,2,3],[1,2,5],[2,3,6]],
@@ -198,7 +197,7 @@ function exerciseList(){
  return pageHeading(2)+'<img class="banner" src="./assets/abby-uebungen.webp" alt="Abby läuft fröhlich über eine Blumenwiese">'+encouragement()+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
-function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp'+(ex.id===12?'?v=18':'')+'" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
+function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp'+([2,11].includes(ex.id)?'?v=24':'')+'" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
 function renderCalendar(){
  const next=upcoming();
  const part=state.month.split("-").map(Number),first=new Date(part[0],part[1]-1,1,12);
@@ -214,16 +213,16 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 23 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 24 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
- const recorded=state.done[state.selected]&&window.abbyCloud?.ids(state.selected)?.filter(n=>Number.isInteger(n)&&EXERCISES[n-1]);
+ const recorded=state.done[state.selected]&&window.abbyCloud?.ids(state.selected)?.filter(n=>Number.isInteger(n)&&(n===12||EXERCISES[n-1]));
  if(recorded?.length)picked={...picked,ids:recorded};
  if(state.done[state.selected]&&!picked)picked={ids:[]};
  let card=!showDate?'':'<div class="day-head"><strong>'+esc(fmt(state.selected))+'</strong></div>';
  if(picked){
-  card+='<h3>'+(state.done[state.selected]?"Training erledigt ✓":"Für diesen Tag geplant")+'</h3><div class="task-list">'+picked.ids.map(n=>'<button class="task-row" type="button" data-exercise="'+n+'"><span class="task-num">'+n+'</span><span>'+esc(EXERCISES[n-1].title)+'</span><b aria-hidden="true">›</b></button>').join("")+'</div><button class="done-button '+(state.done[state.selected]?"is-done":"")+'" type="button" data-toggle="'+state.selected+'">'+(state.done[state.selected]?"✓ Erledigt · wieder öffnen":"✓ Training erledigt")+'</button>';
+  card+='<h3>'+(state.done[state.selected]?"Training erledigt ✓":"Für diesen Tag geplant")+'</h3><div class="task-list">'+picked.ids.map(n=>n===12?'<div class="task-row">'+exerciseTitle(n)+'</div>':'<button class="task-row" type="button" data-exercise="'+n+'"><span class="task-num">'+n+'</span><span>'+esc(EXERCISES[n-1].title)+'</span><b aria-hidden="true">›</b></button>').join("")+'</div><button class="done-button '+(state.done[state.selected]?"is-done":"")+'" type="button" data-toggle="'+state.selected+'">'+(state.done[state.selected]?"✓ Erledigt · wieder öffnen":"✓ Training erledigt")+'</button>';
  }else if(!changeLabel(state.selected)){card+='<h3>Ruhetag</h3>';}
  card+=planActions(state.selected);
  card+=window.abbyCloud?.history(state.selected)||"";
@@ -237,22 +236,17 @@ function renderIntro(){
  '<div class="warning"><strong>Seniorhund-Sicherheit</strong>Bei Schmerzen, Lahmheit, Unsicherheit oder bekannten orthopädischen Erkrankungen bitte vor Beginn tierärztlich oder physiotherapeutisch abklären. Bei Wegknicken, Stolpern oder Erschöpfung sofort abbrechen.</div>'+
  '<button class="primary-button" type="button" data-go="2">Übungen entdecken →</button>';
 }
-function motionGuide(n){
- if(n===12)return '<div class="motion-guide motion-circle"><span class="motion-arrow">↺ ↻</span><span><strong>In beide Richtungen</strong><small>Beide Vorderpfoten bleiben oben. Die Hinterpfoten gehen um das Podest.</small></span></div>';
- if(n===1)return '<div class="motion-guide motion-forward"><span class="motion-arrow">←</span><span><strong>Vorwärts</strong><small>Gehen in Blickrichtung des Hundes</small></span></div>';
- if(n===6)return '<div class="motion-guide motion-backward"><span class="motion-arrow">→</span><span><strong>Rückwärts</strong><small>Entgegen der Blickrichtung des Hundes</small></span></div>';
- if(n===11)return '<div class="motion-guide motion-circle"><span class="motion-arrow">↺</span><span><strong>Hinterpfoten im Kreis</strong><small>Vorderpfoten bleiben auf dem Kissen – nur die Hinterpfoten gehen herum</small></span></div>';
- return '';
+function exerciseTitle(id){
+ return id===12?"Vorderpfoten erhöht + im Kreis drehen (Archiv)":EXERCISES[id-1]?.title||"Übung "+id;
 }
 function renderExercise(n){
  const e=EXERCISES[n-1];
- return '<p class="eyebrow">Übung '+n+' von 12</p><h1 class="page-title">'+esc(e.title)+'</h1><div class="badge-row"><span class="chip '+(e.level==="Fortgeschritten"?"orange":"")+'">'+esc(e.level)+'</span><span class="chip blue">'+esc(e.equipment)+'</span></div>'+
- '<figure class="card ex-hero">'+illustration(e)+motionGuide(n)+'<figcaption class="ex-hero-caption">Abbys Bildkarte · langsam und kontrolliert arbeiten</figcaption></figure>'+
+ return '<p class="eyebrow">Übung '+n+' von '+EXERCISES.length+'</p><h1 class="page-title">'+esc(e.title)+'</h1><div class="badge-row"><span class="chip '+(e.level==="Fortgeschritten"?"orange":"")+'">'+esc(e.level)+'</span><span class="chip blue">'+esc(e.equipment)+'</span></div>'+
+ '<figure class="card ex-hero">'+illustration(e)+'<figcaption class="warning"><strong>Worauf du achten solltest</strong>'+esc(e.tip)+'</figcaption></figure>'+
  '<div class="goal-card"><span class="goal-label">Ziel der Übung</span>'+esc(e.goal)+'</div>'+
  '<div class="card info-card"><h2>Schritt für Schritt</h2><ol class="steps">'+e.steps.map((s,i)=>'<li class="step"><span class="step-num">'+(i+1)+'</span><p>'+esc(s)+'</p></li>').join("")+'</ol></div>'+
+ '<div class="card how-many"><span class="emoji">⏱</span><div><strong>Wiederholung</strong><p>'+esc(e.dose)+'</p></div></div>'+
  '<div id="abbyExerciseTracking" class="card abby-exercise-tracking"></div>'+
- '<div class="card how-many"><span class="emoji">⏱</span><div><strong>Dosierung</strong><p>'+esc(e.dose)+'</p></div></div>'+
- '<div class="warning"><strong>'+(e.level==="Fortgeschritten"?"Nur unter fachlicher Anleitung":"Worauf du achten solltest")+'</strong>'+esc(e.tip)+'</div>'+
  '<p class="exercise-footer">Die Angaben sind allgemeine Orientierungswerte und ersetzen keine individuelle physiotherapeutische Anleitung.</p>';
 }
 function downloadTraining(data,name){
@@ -307,10 +301,10 @@ const pages=[
  ["Gemeinsamer Trainingsplan",5],["Datensicherung",5],["Training",0],
  ["Zugang wiederherstellen",7],["E-Mail und Passwort",7],["Konto erstellen",12],
  ["Passwort vergessen",12],["Passwort ändern",7],["Einladung einlösen",8],
- ["Face ID und Passkeys",7],["Übung",2],["Termin",0]
+ ["Face ID und Passkeys",7],["Übung",2],["Termin",0],["Profilbild",5]
 ];
 const helpText={
- 2:["Tippe auf eine Übung, um die Anleitung und die Dosierung zu öffnen. Mit dem Pfeil kommst du zur Liste zurück.","Mit „Nächster Impuls“ blätterst du durch die Anregungen für euer Training."],
+ 2:["Tippe auf eine Übung, um die Anleitung und die Wiederholungen zu öffnen. Mit dem Pfeil kommst du zur Liste zurück.","Mit „Nächster Impuls“ blätterst du durch die Anregungen für euer Training."],
  0:["5–10 Minuten Aufwärmen, danach 2–3 Übungen. Zwischen Krafttagen mindestens ein Ruhetag.","Wähle einen Tag im Kalender aus, um die Übungen zu sehen. Der Punkt steht für ein geplantes Training, das Häkchen für eine erledigte Einheit.","„Nächste Einheit“ öffnet den ersten noch offenen Trainingstag ab heute. Reguläre Trainingstage sind Montag, Mittwoch und Freitag. Unter der Einheit kannst du verschieben (↗) oder mit Grund absagen (×).","Markiere die ganze Einheit nach dem Training als erledigt. Einzelne Übungen kannst du in der Anleitung separat protokollieren."],
  4:["Hier siehst du abgeschlossene Einheiten und einzeln protokollierte Übungen. Tippe auf einen Trainingstag, um seine Übungen zu öffnen.","Bei einem gemeinsamen Plan siehst du auch, wer wann trainiert hat. Bei importierten Häkchen kann die Uhrzeit fehlen."],
  5:["Unter „Anmeldung“ kannst du dich per Passkey, E-Mail-Link oder Passwort anmelden. Ohne Anmeldung bleiben die Daten auf diesem Gerät.","Mit einem Konto synchronisiert AbbyTraining deine Einträge über Supabase. Unter „Gemeinsamer Trainingsplan“ kannst du eine zweite Person einladen oder einen Code einlösen."],
@@ -337,8 +331,101 @@ function identity(){
  const initials=(parts.length>1?parts[0][0]+parts.at(-1)[0]:Array.from(label).slice(0,2).join("")).toLocaleUpperCase("de");
  return {name:name||"Nicht hinterlegt",user,initials:user?initials:"G"};
 }
+// Nur die neu erzeugte Miniatur wird auf diesem Gerät gespeichert.
+function photoKey(){
+ const id=window.abbyCloud?.getUser()?.id;
+ return "abby:avatar:v1:"+(id||"guest");
+}
+function savedPhoto(){
+ try{
+  const data=localStorage.getItem(photoKey());
+  return data&&data.length<160000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(data)?data:"";
+ }catch{return ""}
+}
+function avatar(data=savedPhoto()){
+ return data?'<img alt="" src="'+esc(data)+'">':esc(identity().initials);
+}
+function photoPage(){
+ const existing=savedPhoto();
+ return '<h1>Profilbild</h1><section class="card photo-editor">'+
+ '<div class="photo-preview">'+avatar(existing)+'</div><h2>'+esc(identity().name)+'</h2>'+
+ '<p>Das Bild bleibt auf diesem Gerät. Nur der runde Ausschnitt wird angezeigt. Gespeichert wird eine kleine quadratische Kopie ohne die ursprünglichen Fotodaten.</p>'+
+ '<p>JPEG oder PNG bis 12 MB und 25 Megapixel.</p>'+
+ '<button class="secondary-button" id="photoPick">'+(existing?'Anderes Bild wählen':'Bild auswählen')+'</button>'+
+ '<button class="primary-button" id="photoSave" hidden>Profilbild speichern</button>'+
+ '<button id="photoRemove" '+(existing?'':'hidden')+'>Profilbild entfernen</button>'+
+ '<p role="status" id="photoStatus"></p></section>';
+}
+function imageSize(bytes){
+ const v=new DataView(bytes);
+ if(v.byteLength>=33&&v.getUint32(0)===0x89504e47&&v.getUint32(4)===0x0d0a1a0a&&v.getUint32(8)===13&&v.getUint32(12)===0x49484452)
+  return [v.getUint32(16),v.getUint32(20),"image/png"];
+ if(v.byteLength>=4&&v.getUint16(0)===0xffd8){
+  let i=2;
+  while(i+4<=v.byteLength&&v.getUint8(i++)===255){
+   while(i<v.byteLength&&v.getUint8(i)===255)i++;
+   if(i+3>v.byteLength)break;
+   const marker=v.getUint8(i++),length=v.getUint16(i);
+   if(length<2||i+length>v.byteLength||marker===218)break;
+   if([192,193,194].includes(marker)&&length>=8)return [v.getUint16(i+5),v.getUint16(i+3),"image/jpeg"];
+   i+=length;
+  }
+ }
+ throw Error("Bitte wähle ein JPEG- oder PNG-Foto.");
+}
+async function thumbnail(file){
+ if(!file.size||file.size>12*1024*1024)throw Error("Bitte wähle ein Foto bis 12 MB.");
+ const [w,h,type]=imageSize(await file.arrayBuffer());
+ if(!w||!h||w*h>25000000||Math.max(w,h)>10000)throw Error("Bitte wähle ein kleineres Foto (maximal 25 Megapixel).");
+ const img=new Image(),url=URL.createObjectURL(file.slice(0,file.size,type));
+ try{
+  img.src=url;
+  await img.decode();
+  const canvas=document.createElement("canvas");
+  canvas.width=canvas.height=192;
+  const ctx=canvas.getContext("2d"),side=Math.min(img.naturalWidth,img.naturalHeight);
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,192,192);
+  ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,192,192);
+  return canvas.toDataURL("image/jpeg",.86);
+ }finally{URL.revokeObjectURL(url)}
+}
+function setupPhoto(){
+ const page=main.querySelector(".photo-editor"),key=photoKey();
+ const pick=page.querySelector("#photoPick"),savePhoto=page.querySelector("#photoSave"),remove=page.querySelector("#photoRemove");
+ const status=page.querySelector("#photoStatus"),preview=page.querySelector(".photo-preview");
+ let draft="";
+ const current=()=>page.isConnected&&key===photoKey();
+ pick.onclick=()=>{
+  const input=document.createElement("input");
+  input.type="file";input.accept="image/jpeg,image/png";
+  input.onchange=async()=>{
+   if(!current()||!input.files[0])return;
+   savePhoto.hidden=true;pick.disabled=remove.disabled=true;
+   preview.innerHTML=avatar();status.textContent="Vorschau wird erstellt …";
+   try{
+    draft=await thumbnail(input.files[0]);
+    if(!current())return;
+    preview.innerHTML=avatar(draft);savePhoto.hidden=false;status.textContent="Vorschau · Noch nicht gespeichert";
+   }catch(e){status.textContent=e.name==="Error"?e.message:"Das Foto konnte nicht geöffnet werden."}
+   finally{pick.disabled=remove.disabled=false}
+  };
+  input.click();
+ };
+ function commit(data){
+  if(!current())return;
+  try{
+   if(data)localStorage.setItem(key,data);else localStorage.removeItem(key);
+   preview.innerHTML=avatar();savePhoto.hidden=true;remove.hidden=!data;
+   pick.textContent=data?"Anderes Bild wählen":"Bild auswählen";
+   status.textContent=data?"Profilbild gespeichert.":"Profilbild entfernt.";
+  }catch{status.textContent="Gerätespeicher nicht verfügbar. Dein Bild blieb unverändert."}
+ }
+ savePhoto.onclick=()=>{if(draft)commit(draft)};
+ remove.onclick=async()=>{if(await askInline("Profilbild von diesem Gerät entfernen?"))commit("")};
+}
+
 function profileButton(){
- return '<button class="profile-button" aria-label="Mein Profil" aria-haspopup="dialog" data-profile><span>'+esc(identity().initials)+'</span></button>';
+ return '<button class="profile-button" aria-label="Mein Profil" aria-haspopup="dialog" data-profile><span>'+avatar()+'</span></button>';
 }
 function profileContent(){
  const {name,user}=identity(), cloud=window.abbyCloud;
@@ -351,14 +438,14 @@ function profileContent(){
  }).filter(Boolean).sort((a,b)=>b.stamp-a.stamp);
  const when=r=>r.time?new Date(r.stamp).toLocaleString('de-DE',{dateStyle:'medium',timeStyle:'short'}):asDate(r.date).toLocaleDateString('de-DE',{dateStyle:'medium'});
  const field=(k,v)=>'<div><dt>'+k+'</dt><dd>'+esc(v)+'</dd></div>';
- return '<dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
+ return '<button class="profile-edit" data-go="20"><span class="photo-preview">'+avatar()+'</span>Profilbild bearbeiten</button><dl class="profile-data">'+field("Name",name)+field("E-Mail",user?.email||"Nicht angemeldet")+
  field("Letztes Training",rows.length?when(rows[0]):"Noch kein Training")+
  field("Durchgeführte Trainings",rows.length)+'</dl>'+
  (rows.length?'<details><summary>Trainingstage anzeigen</summary><ul>'+rows.map(r=>'<li>'+esc(when(r))+'</li>').join("")+'</ul></details>':'')+
  '<p class="profile-note">'+(user?"Gezählt werden deine abgeschlossenen Einheiten im aktuellen Plan. Einzelübungen und Importe ohne Zuordnung zählen nicht mit.":"Hier siehst du die abgeschlossenen Einheiten auf diesem Gerät. Über Einstellungen kannst du dich anmelden.")+'</p>';
 }
 function refreshProfile(){
- document.querySelectorAll('.profile-button span').forEach(el=>el.textContent=identity().initials);
+ document.querySelectorAll('.profile-button span').forEach(el=>el.innerHTML=avatar());
  if(infoDialog.open&&infoDialog.dataset.profile){
   const area=document.getElementById('infoText'),expanded=area.querySelector('details')?.open;
   area.innerHTML=profileContent();
@@ -401,6 +488,12 @@ function pageHeading(p,title=pages[p][0]){
 }
 const infoDialog=document.getElementById("infoDialog");
 function openInfo(p){
+ if(p===18){
+  delete infoDialog.dataset.profile;
+  document.getElementById("infoTitle").textContent="Übung protokollieren";
+  document.getElementById("infoText").innerHTML="<p>Bestätige die Übung, sobald ihr sie gemacht habt. Die App speichert Datum, Uhrzeit und Person und gleicht den Eintrag mit Supabase ab. Im gemeinsamen Plan seht ihr beide, wer wann trainiert hat.</p><p>Eine einzelne Übung zählt nicht als abgeschlossene Trainingseinheit.</p>";
+  infoDialog.showModal();infoDialog.scrollTop=0;return;
+ }
  delete infoDialog.dataset.profile;
  document.getElementById("infoTitle").textContent=pages[p][0];
  document.getElementById("infoText").innerHTML=helpText[p].map(t=>'<p>'+esc(t)+'</p>').join("");
@@ -419,11 +512,12 @@ function content(p){
  case 1:return renderIntro();
  case 2:return exerciseList();
  case 4:return heading+'<section id="historyList" class="card info-card"></section>';
- case 5:return heading+'<div class="card menu"><button class="menu-row" data-profile aria-haspopup="dialog">Mein Profil<b aria-hidden="true">›</b></button>'+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
+ case 5:return heading+'<div class="card menu"><button class="menu-row" data-profile aria-haspopup="dialog">Mein Profil<b aria-hidden="true">›</b></button>'+menu(20)+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
  case 6:return heading+(window.reminderForm?.()||"");
  case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
  case 9:return heading+renderAccountTools();
+ case 20:return photoPage();
  case 18:return '<article class="exercise-page">'+renderExercise(exerciseId)+'</article>';
  case 19:return '<h1>Training '+(editing.action==="move"?"verschieben":"absagen")+'</h1><section id="planner" class="card">'+drawPlanner()+'</section>';
  case 10:return '<p class="eyebrow">Trainingseinheit</p>'+pageHeading(10,fmt(state.selected))+dayCard(false);
@@ -470,7 +564,7 @@ if(window.history){
 }
 function parentPage(){
  const from=window.history?.state?.from;
- if([18,19].includes(state.page)&&from!==undefined)return from;
+ if([18,19,20].includes(state.page)&&from!==undefined)return from;
  if((state.page===10&&from===4)||(state.page===7&&[0,8,9].includes(from)))return from;
  return pages[state.page][1];
 }
@@ -482,7 +576,7 @@ function step(dir){
 }
 function selectDate(d){state.selected=d;state.month=d.slice(0,7)}
 function subnav(title,attrs){
- return `<div class="subnav"><button type="button" class="back-link" ${attrs} aria-label="Zurück zu ${esc(title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><strong>${esc(title)}</strong>${profileButton()}</div>`;
+ return `<div class="subnav"><button type="button" class="back-link" ${attrs} aria-label="Zurück zu ${esc(title)}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><strong>${esc(title)}</strong></div>`;
 }
 function render(){
  cancelQuestion?.();
@@ -494,8 +588,9 @@ function render(){
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
  if(p===9)cloudBackup();
+ if(p===20)setupPhoto();
  if(p===18)window.abbyShared?.onRender();
- let tab=[18,19].includes(p)?(window.history?.state?.tab??parent):p===10&&parent===4?4:p;
+ let tab=[18,19,20].includes(p)?(window.history?.state?.tab??parent):p===10&&parent===4?4:p;
  while(pages[tab][1]!==undefined)tab=pages[tab][1];
  ["navHome","navExercises","navHistory","navSettings"].forEach((id,i)=>document.getElementById(id).setAttribute("aria-current",tab===tabs[i]?"page":"false"));
 }
@@ -511,7 +606,7 @@ document.addEventListener("click",e=>{
  if(b.dataset.tip!==undefined){tipIndex=+b.dataset.tip;b.closest('.encouragement').outerHTML=encouragement();main.querySelector('[data-tip]').focus({preventScroll:true});return}
  if(b.dataset.info!==undefined){openInfo(+b.dataset.info);return}
  if(b.dataset.profile!==undefined){openProfile();return}
- if(b.dataset.go){go(+b.dataset.go);return}
+ if(b.dataset.go){if(infoDialog.open)infoDialog.close();go(+b.dataset.go);return}
  if(b.dataset.exercise){exerciseId=+b.dataset.exercise;go(18);return}
  if(b.hasAttribute("data-today")||b.dataset.month||b.dataset.date){
    if(b.dataset.month)state.month=monthBy(state.month,+b.dataset.month);

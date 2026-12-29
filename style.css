@@ -197,3 +197,23 @@ fieldset input[type=radio]{width:21px;height:21px;min-height:0;margin:0;padding:
 .question p{color:var(--ink);font-size:1rem}
 @media(max-width:390px){.title-row h1{font-size:1.75rem}}
 @media(max-width:350px){.title-row h1{font-size:1.56rem}}
+
+/* Die Navigation bleibt beim Lesen einer Anleitung erreichbar. */
+.subnav{
+ position:sticky;top:0;z-index:4;
+ margin-top:-8px;padding:calc(8px + env(safe-area-inset-top)) 0 10px;
+ background:var(--canvas);margin-bottom:6px
+}
+.app-frame:has(.subnav){padding-top:8px}
+html:has(.subnav){scroll-padding-top:calc(80px + env(safe-area-inset-top))}
+.ex-hero .warning{margin:0;border-radius:0;font-size:1rem}
+.abby-exercise-tracking .title-row{margin-bottom:0}
+.abby-exercise-tracking h2{flex:1}
+.photo-preview,.profile-button span{overflow:hidden}
+.photo-preview img,.profile-button img{display:block;width:100%;height:100%;object-fit:cover}
+.photo-editor{text-align:center}
+.photo-preview{display:grid;place-items:center;aspect-ratio:1;width:144px;margin:6px auto 16px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:2.5rem;font-weight:600}
+.profile-edit{display:flex;align-items:center;gap:12px;width:100%;color:var(--accent);text-align:left;padding:10px 0}
+.profile-edit .photo-preview{width:54px;margin:0;font-size:1.1rem;flex:none}
+#photoRemove{margin-top:8px;color:#963923}
+.photo-editor [hidden]{display:none}

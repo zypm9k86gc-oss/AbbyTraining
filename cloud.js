@@ -91,7 +91,7 @@ function history(date){
  const day=readQueue()[date]||snapshot?.days[date];
  const entries=(snapshot?.events||[]).filter(e=>e.training_date===date);
  if(state.done[date]&&day)entries.unshift({actor_id:day.actor_id||user.id,performed_at:day.time||day.performed_at});
- return entries.filter(e=>e.performed_at&&e.performed_at!=='-infinity').map(e=>'<p class="privacy-note">'+esc(e.exercise_id?EXERCISES[e.exercise_id-1]?.title:'Einheit')+' · '+esc(name(e.actor_id))+' · '+esc(new Date(e.performed_at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</p>').join('');
+ return entries.filter(e=>e.performed_at&&e.performed_at!=='-infinity').map(e=>'<p class="privacy-note">'+esc(e.exercise_id?exerciseTitle(e.exercise_id):'Einheit')+' · '+esc(name(e.actor_id))+' · '+esc(new Date(e.performed_at).toLocaleString('de-DE',{dateStyle:'short',timeStyle:'short'}))+'</p>').join('');
 }
 function enqueue(key,value,extra={}){
  const q=readQueue();
