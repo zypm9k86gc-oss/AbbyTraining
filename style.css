@@ -1,210 +1,159 @@
-
-:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#19372f;background:#eff4ef;font-synthesis:none;--forest:#173d37;--moss:#d9e9dd;--paper:#fffdf8;--muted:#657e72;--line:#e2eae1}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100dvh}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.27;cursor:default}
-.app-frame{max-width:620px;margin:auto;min-height:100dvh;padding-bottom:calc(97px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#f4f8f4,#fdfaf6 38%)}
-.topbar{position:sticky;top:0;z-index:10;background:#173d37;color:white;padding:calc(11px + env(safe-area-inset-top)) 17px 11px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 2px 16px #143f311c}
-.brand{display:flex;align-items:center;gap:10px;background:none;border:0;text-align:left;color:white;padding:0;min-width:0}.brand-avatar{height:43px;width:43px;object-fit:cover;border-radius:14px;border:2px solid #b5d5c3}.brand-copy{display:flex;flex-direction:column;min-width:0}.brand-copy strong{font-size:19px;font-weight:790;letter-spacing:-.5px}.brand-copy small{font-size:10px;color:#c7dcd0;margin-top:1px}.top-pill{flex-shrink:0;font-size:10px;background:#ffffff20;padding:8px 10px;border-radius:50px;color:#e4f0e6}.swipe-notice{text-align:center;font-size:11px;color:#5a7668;padding:9px 12px;background:#e5efe6}.main-content{padding:18px 17px 34px;min-height:68vh}
-.eyebrow{font-size:11px;letter-spacing:1.9px;text-transform:uppercase;color:#668477;font-weight:850;margin:4px 0 8px}.page-title{font-size:clamp(28px,7vw,40px);line-height:1.12;letter-spacing:-1.3px;color:#173a33;margin:0 0 13px}.subline{color:#688176;font-size:14px;line-height:1.6;margin:0 0 17px}.card{border-radius:22px;background:white;border:1px solid var(--line);box-shadow:0 6px 22px #1a42260c;padding:17px;margin:15px 0}.card h2{font-size:17px;margin:0 0 12px}
-.hero-card{position:relative;overflow:hidden;background:linear-gradient(122deg,#e1ede2,#f6f8ef);display:flex;align-items:center;gap:12px;padding:18px;border-radius:24px;min-height:155px}.hero-copy{flex:1}.hero-copy strong{font-size:26px;line-height:1.17;letter-spacing:-1px;display:block}.hero-copy p{font-size:13px;line-height:1.5;max-width:260px;color:#527667}.hero-dog{width:110px;height:110px;object-fit:cover;border-radius:28px;box-shadow:0 6px 22px #143a3335}
-.progress-card{background:#19443b;color:white;padding:20px}.progress-top{display:flex;justify-content:space-between;align-items:center;font-size:15px}.progress-fraction{background:#ffffff20;border-radius:30px;padding:6px 10px;font-size:12px}.progress-track{height:10px;border-radius:30px;background:#ffffff2a;overflow:hidden;margin:15px 0 8px}.progress-fill{height:100%;background:#b6eac9;border-radius:30px;transition:width .2s}.progress-note{color:#c5dfd0;font-size:11px}.section-row{display:flex;align-items:center;justify-content:space-between;margin:24px 0 0}.section-row h2{font-size:21px;margin:0}.tiny{font-size:11px;color:#6b8077}
-.calendar-card{padding:14px}.calendar-head{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}.calendar-head strong{text-transform:capitalize;font-size:17px}.month-controls{display:flex;gap:7px}.mini-icon-button{background:#eef4ef;border:0;width:34px;height:34px;border-radius:12px;font-size:24px;line-height:1}.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.weekdays{text-align:center;font-weight:750;color:#9aaa9f;font-size:10px;margin-bottom:9px}.cal-day{height:42px;background:#fbfcfa;border-radius:11px;border:1px solid transparent;color:#2e5042;position:relative;font-size:14px}.cal-day.outside{opacity:.32}.cal-day.planned{background:#e5f0e4;border-color:#ceddcc;font-weight:760}.cal-day.done{background:#206752;color:white}.cal-day.selected{outline:2px solid #deab67;outline-offset:-2px}.cal-day.today:before{content:"";position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#d7a263}.cal-day .indicator{display:block;font-size:11px;line-height:10px;margin-top:0}.calendar-legend{display:flex;gap:18px;font-size:11px;color:#688376;margin-top:16px}.legend-chip{display:flex;align-items:center;gap:6px}.legend-dot,.legend-check{width:12px;height:12px;border-radius:4px;background:#d1e3d3}.legend-check{background:#206752;color:white;text-align:center;font-size:9px}
-.day-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.day-head strong{font-size:15px}.week-chip,.chip{display:inline-block;padding:7px 11px;background:#e8f2e8;border-radius:40px;font-size:11px;font-weight:800;color:#456a54}.day-card h3{margin:11px 0 8px;font-size:18px}.task-list{display:flex;flex-direction:column;gap:8px;margin:15px 0}.task-row{display:flex;align-items:center;gap:10px;border:1px solid #ecf0e9;border-radius:12px;padding:11px;cursor:pointer;font-size:13px}.task-num{border-radius:8px;padding:5px 8px;color:#336750;background:#e4f0e8;font-weight:800}.done-button{border:0;background:#276a50;color:white;width:100%;min-height:44px;border-radius:13px;font-weight:800;margin-top:7px}.done-button.is-done{background:#e3f1e6;color:#246c52}.start-card{display:flex;align-items:center;justify-content:space-between;gap:12px}.start-card label{font-size:13px;font-weight:750}.start-card label small{display:block;margin-top:4px;font-weight:400;color:#769185;font-size:11px}.start-card input{background:#f4f8f3;border:1px solid #c9dace;padding:9px;border-radius:9px;max-width:150px;font-size:12px}.backups{display:flex;gap:9px}.secondary-button{flex:1;border:1px solid #d3e2d7;background:#fff;padding:11px 8px;border-radius:12px;font-size:12px;color:#365647;font-weight:750}.privacy-note,.exercise-footer{font-size:11px;color:#70877d;line-height:1.6;padding:0 7px}
-.badge-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}.chip.orange{background:#f9e5d0;color:#99652e}.chip.blue{background:#e5edf7;color:#466d9e}.chip{font-size:11px}
-.intro-banner{background:#dceade;min-height:170px;border-radius:22px;display:flex;align-items:center;gap:12px;padding:18px;overflow:hidden}.intro-copy{flex:1}.intro-copy strong{font-size:24px;line-height:1.18}.intro-copy p{font-size:12px;color:#527264}.intro-banner img{width:125px;height:145px;object-fit:cover;object-position:center;border-radius:50% 50% 26% 26%}
-.checklist{padding:0 0 0 22px;line-height:1.9;color:#4b6559;font-size:14px}.warning{margin:14px 0;border-radius:16px;padding:15px;background:#fff0e2;border:1px solid #f5ddbe;color:#80582f;font-size:13px;line-height:1.65}.warning strong{display:block;margin-bottom:5px;color:#714c2a}.primary-button{background:#256c52;color:white;font-size:14px;font-weight:800;border:0;width:100%;padding:15px;border-radius:13px}.ex-hero{padding:0;overflow:hidden;background:#edf4ed}.ex-hero svg{display:block;width:100%;height:auto}.ex-hero-caption{text-align:center;color:#5d7868;font-size:11px;padding:10px}.goal-card{background:#e4efe5;border-radius:16px;padding:16px;line-height:1.55;color:#3b5d47;font-size:14px}.goal-label{display:block;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;font-weight:900;color:#59816c;margin-bottom:7px}.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:13px}.step{display:flex;align-items:flex-start;gap:13px}.step-num{width:27px;height:27px;background:#e3ede3;color:#29614e;border-radius:9px;display:grid;place-items:center;font-size:13px;font-weight:900;flex-shrink:0}.step p{margin:3px 0;font-size:14px;line-height:1.55;color:#4b6157}.how-many{display:flex;align-items:center;gap:12px;background:#fdfbf6}.how-many .emoji{font-size:26px}.how-many strong{font-size:13px}.how-many p{font-size:13px;margin:5px 0;color:#607e6e}
-.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,620px);background:#fffcf7;border-top:1px solid #e1e9e0;display:flex;align-items:center;gap:9px;padding:10px 13px calc(10px + env(safe-area-inset-bottom));z-index:20;box-shadow:0 -7px 25px #16463012}.nav-arrow{height:47px;width:47px;border-radius:15px;border:1px solid #d3e3d7;background:#f3f7f1;color:#214e3d;display:grid;place-items:center;flex-shrink:0}.nav-arrow.primary{background:#1c5e48;color:white;border-color:#1c5e48}.nav-arrow svg{height:20px;width:20px}.nav-home{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:3px;color:#476859;font-size:10px;font-weight:750;padding:0 6px}.nav-home svg{height:24px;width:24px}.pager{display:flex;flex:1;flex-direction:column;align-items:center;gap:7px}.page-dots{display:flex;gap:3px}.page-dots span{width:5px;height:5px;border-radius:50%;background:#c8d8c9}.page-dots .active{width:13px;background:#317457;border-radius:8px}.pager #pageLabel{font-size:11px;color:#608071;font-weight:750}
-@media(min-width:650px){body{padding:20px}.app-frame{border-radius:25px;overflow:clip;border:1px solid #d6e4d9}.bottom-nav{border-radius:0 0 24px 24px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-
-/* Abby Pastell-Edition: ruhige Salbei-, Creme-, Apricot- und Lavendeltöne */
-:root { --forest:#84a28e; --moss:#e9f1e9; --paper:#fffdf9; --muted:#71867a; --line:#e8e5de; color:#3e4d44; background:#f6f3ed }
-body{background:#f6f3ed}
-.app-frame{background:linear-gradient(180deg,#fcfaf7,#f5f6ef 55%,#f9f5f0)}
-.topbar{background:linear-gradient(115deg,#e8f2e9,#f8ece9);color:#486455;box-shadow:0 2px 20px #7b9c8510;border-bottom:1px solid #e9e6dd}
-.brand{color:#435b4b}.brand-copy small{color:#789084}.brand-avatar{border:2px solid white;box-shadow:0 2px 8px #9eb1a629;border-radius:15px}
-.top-pill{background:#ffffffba;color:#678473;border:1px solid #e3ebe2}
-.swipe-notice{background:#f7f0ea;color:#827f76}
-.eyebrow{color:#8ca48d}.page-title{color:#42584b}.subline{color:#7f8b82}
-.card{background:#fffdfa;border-color:#eee9e2;box-shadow:0 7px 22px #78927d14}
-.hero-card{background:linear-gradient(118deg,#e9f2e9,#f7ece5);border:1px solid #e4ede5}
-.hero-copy strong{color:#4e6758}.hero-copy p{color:#7d8b7e}
-.hero-dog{border-radius:50%;border:5px solid #fffdfb;box-shadow:0 9px 20px #839d8d24}
-.progress-card{background:#edf4ee;color:#466251;border:1px solid #e0eade}
-.progress-fraction{background:#ffffffab;color:#617e69}
-.progress-track{background:#dbe6dd}.progress-fill{background:linear-gradient(90deg,#b9d7c1,#90b5a0)}
-.progress-note{color:#7f9284}
-.mini-icon-button{background:#f6f3ed;color:#7e9a89}
-.cal-day{background:#fffdf9;color:#45594f}.cal-day.planned{background:#e9f1e8;border-color:#dce8dc}
-.cal-day.done{background:#a7c8b0;color:#355a42}
-.cal-day.selected{outline:2px solid #d5a9a1}
-.calendar-legend{color:#788b7d}
-.week-chip,.chip{background:#eaf3e9;color:#5d7e65}
-.done-button{background:#86a896;color:#fff}.done-button.is-done{background:#e7f2ea;color:#547b60}
-.start-card input{background:#fffdfa;border:1px solid #e2e5dc}
-.intro-banner{background:linear-gradient(120deg,#edf5ec,#f9ebea);border:1px solid #e5ede4}
-.intro-banner img{border:4px solid white;border-radius:50%}
-.ex-hero{background:#fffefa;border:1px solid #eee9e2;overflow:hidden}
-.exercise-drawing{display:block;width:100%;height:auto;max-height:400px;object-fit:contain;background:#fffefa}
-.ex-hero-caption{background:#f9f5ed;color:#829083}
-.goal-card{background:#f1f6ef;border-color:#e4ece3}
-.warning{background:#fff7ed;border-color:#f5eadb;color:#7b6456}
-.primary-button{background:#8aaa98}.primary-button:hover,.done-button:hover{background:#769883}
-.bottom-nav{background:#fffdfaf5;border-top:1px solid #ece6de;box-shadow:0 -6px 20px #9aab9a15}
-.nav-arrow{background:#f0f4ed;color:#71927d}
-.nav-arrow.primary{background:#86a693;color:white}
-.page-dots span.active{background:#90b29c}
-
-/* AbbyTraining: sanfte Pastellpalette und gut lesbare Bewegungshinweise */
-:root{--forest:#738f80;--moss:#edf3ed;--paper:#fffdfa;--muted:#6f8679;--line:#e9e9e0;background:#f7f4ef;color:#334b40}
-.app-frame{background:linear-gradient(180deg,#f6f9f2 0%,#fffaf4 54%,#f9f2f6 100%)}
-.topbar{background:#e6efe6!important;color:#415e50!important;box-shadow:0 2px 14px #879d8a18}
-.brand{color:#415e50!important}
-.top-pill{background:#f8f0e9!important;color:#667c6d!important}
-.hero-card{background:linear-gradient(125deg,#e9f2e8,#fbebeb)!important;color:#405949!important}
-.hero-card p{color:#5a7767!important}
-.card{border-color:#e6ece5!important}
-.motion-guide{margin:8px 13px 2px;padding:10px 13px;border-radius:15px;display:flex;gap:12px;align-items:center;background:#e8f1e8;color:#375e48;box-shadow:0 2px 6px #73897b12}
-.motion-guide .motion-arrow{font-size:30px;line-height:1;font-weight:900;min-width:35px;text-align:center}
-.motion-guide span:last-child{display:flex;flex-direction:column;gap:2px}
-.motion-guide strong{font-size:14px}
-.motion-guide small{font-size:11px;line-height:1.4}
-.motion-guide.motion-backward{background:#fff1d9;color:#7c6641}
-.motion-guide.motion-circle{background:#f0e8f7;color:#65547e}
-.nav-arrow:focus-visible,.nav-home:focus-visible{outline:3px solid #adcad0;outline-offset:3px}
-.ex-hero img{max-height:380px!important;object-fit:contain!important;background:#fffdf8!important}
-
-/* Optionale, nur auf der Kalenderseite angezeigte Supabase-Anbindung. */
-.cloud-panel{margin:16px 15px 24px;padding:17px;background:#fffdf9;border:1px solid #e5e9df;border-radius:22px;box-shadow:0 6px 24px #889e8712;color:#435a4c}
-.cloud-panel[hidden]{display:none!important}
-.cloud-panel h2{font-size:17px;margin:0 0 7px;font-weight:800}
-.cloud-panel p{margin:5px 0 12px;font-size:13px;line-height:1.5;color:#66796c}
-.abby-cloud-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center}
-.abby-cloud-form{display:grid;gap:10px;margin:12px 0}
-.abby-cloud-form label{font-size:12px;font-weight:700;color:#52695c;display:grid;gap:5px}
-.abby-cloud-form input{width:100%;padding:12px;border-radius:12px;border:1px solid #c9d8cb;background:#fafdf8;font-size:15px;color:#37493c}
-.abby-cloud-form .primary-button{width:100%}
-.abby-cloud-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.abby-cloud-actions button{flex:1;min-width:128px}
-.abby-cloud-state{display:inline-flex;align-items:center;background:#e9f5e8;color:#4d745b;border-radius:20px;padding:6px 10px;font-weight:700;font-size:11px}
-.cloud-panel .cloud-caption{font-size:11px;color:#8b8576}
-.cloud-panel .abby-cloud-note{font-size:12px;color:#526b5d;margin-top:10px}
-.cloud-panel .abby-cloud-alert{background:#fff5e6;color:#7c654b;border-radius:12px;padding:10px 12px}
-
-/* Face ID / Passkey-Anmeldung mit Wiederherstellung per E-Mail-Einmalcode. */
-.abby-passkey-main{display:block;width:100%;margin:12px 0;font-weight:800}
-.abby-passkey-box{margin-top:14px;padding:13px;border-radius:14px;background:#f3f7f0;border:1px solid #e0eadd}
-.abby-passkey-box h3{font-size:14px;margin:0 0 8px;color:#355d48}
-.abby-passkey-box .primary-button{flex:1;min-width:170px}
-.abby-cloud-recovery{margin-top:10px;padding:12px;border:1px solid #e2e7df;border-radius:14px;background:#fafbf8}
-.abby-cloud-recovery summary{font-size:13px;font-weight:700;color:#536f5b;cursor:pointer}
-.abby-cloud-recovery[open] summary{margin-bottom:10px}
-.abby-passkey-list{margin-top:12px}
-.abby-passkey-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #dae5d7;font-size:12px}
-.abby-passkey-item small{color:#728073}
-.abby-passkey-item button{flex:0 0 auto}
-
-/* Shared Abby plan – two separate accounts, shared history and activity tracking. */
-.abby-shared-panel{margin-top:17px;border-top:1px solid #dfe9dd;padding-top:16px}
-.abby-shared-panel h3{font-size:16px;margin:6px 0 9px;color:#355b48}
-.abby-shared-panel p{font-size:13px;line-height:1.55}
-.abby-shared-panel details{margin:10px 0}
-.abby-shared-people{padding:10px 12px;background:#f1f7ee;border-radius:12px;font-size:13px;line-height:1.5}
-.abby-shared-invite{display:grid;gap:9px;padding:13px;border-radius:13px;background:#fff5e6;border:1px solid #efd9b5;margin:10px 0}
-.abby-shared-invite code{white-space:normal;word-break:break-all;font-size:12px;line-height:1.7;color:#765943;background:#fffefc;padding:9px;border-radius:8px}
-.abby-shared-invite small{font-size:11px;line-height:1.5}
-.abby-shared-note{padding:10px 12px;border-radius:12px;background:#edf5ea;color:#4c674e;font-size:12px}
-.abby-history-title{margin-top:20px!important}
-.abby-shared-log{display:grid;gap:7px;max-height:440px;overflow:auto}
-.abby-shared-log-item{display:grid;gap:3px;padding:10px 12px;background:#f6f9f4;border-radius:11px;font-size:12px}
-.abby-shared-log-item small{color:#67796a;font-size:11px}
-.abby-exercise-tracking{padding:16px;margin:12px 0}
-.abby-exercise-tracking h2{font-size:17px;margin:0 0 8px;color:#41664f}
-.abby-exercise-tracking p{font-size:13px;line-height:1.55;color:#68796d}
-.abby-exercise-tracking .done-button{width:100%;margin-top:8px}
-.abby-shared-panel .abby-cloud-form{margin:10px 0}
-
-/* Konto und Trainingsdaten: separate finale Seite nach Übung 11. */
-.main-content>.cloud-panel{margin:18px 0 24px}
-.account-data-tools{margin:22px 0 10px}
-.account-data-tools>.section-title{font-size:20px;margin:0 0 10px;color:#365748}
-.account-backup-card p{font-size:13px;line-height:1.6;color:#657c6c;margin:0 0 16px}
-.account-backup-card .backups{display:flex;flex-wrap:wrap;gap:10px}
-.account-backup-card .backups button{min-width:135px}
-@media(max-width:370px){.account-data-tools .start-card{flex-wrap:wrap}.page-dots{gap:2px}.page-dots span{width:4px;height:4px}}
-
-/* Direct access to the final account and training-data page from the bottom navigation. */
-.nav-account{min-width:63px}
-.nav-home[aria-current="page"]{color:#285f45}
-.nav-home[aria-current="page"] svg{stroke-width:2.5}
-.nav-account:focus-visible{outline:3px solid #adcad0;outline-offset:3px}
-@media(max-width:520px){
- .bottom-nav{gap:5px;padding-left:9px;padding-right:9px}
- .bottom-nav .nav-arrow{width:41px;height:44px;border-radius:13px}
- .bottom-nav .nav-home{padding:0 3px;min-width:58px;font-size:10px}
- .bottom-nav .nav-home svg{height:22px;width:22px}
- .bottom-nav .pager{min-width:0}
- .bottom-nav .page-dots{display:none}
+/* Systemfarben und Schrift */
+:root {
+ color-scheme:light dark;
+ --canvas:#f2f2f7; --paper:#fff; --ink:#19191c; --muted:#626268;
+ --line:#3c3c432b; --fill:#76768017; --accent:#00755e; --tint:#e0f4ee;
+ --glass:#ffffffdb; --warning:#fff2da; --amber:#854500;
+ font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+ background:var(--canvas); color:var(--ink);
 }
+@supports(font:-apple-system-body){:root{font:-apple-system-body}}
+@media(prefers-color-scheme:dark){
+ :root{
+  --canvas:#000; --paper:#1c1c1e; --ink:#fafafa; --muted:#b0b0b8;
+  --line:#ffffff2e; --fill:#88889629; --accent:#52dfbe; --tint:#123e36;
+  --glass:#262629e6; --warning:#392b19; --amber:#ffc36a;
+ }
+}
+*{box-sizing:border-box;min-width:0}
+body,figure,h1,h2,h3,p,ol,ul{margin:0}
+body{line-height:1.4;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit;max-width:100%;accent-color:var(--accent)}
+button{cursor:pointer;background:transparent;border:0;padding:0;min-height:44px;touch-action:manipulation}
+button:active{opacity:.64}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
+#main:focus{outline:none}
+html{scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.app-frame{max-width:640px;margin:auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(108px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{font-size:2rem;line-height:1.12;letter-spacing:-.035em;margin:4px 0 18px}
+h2,.day-head strong,.intro-copy strong{font-size:1.24rem;line-height:1.24;letter-spacing:-.02em}
+h3{font-size:1rem;margin:14px 0 6px}
+p,small,.release,.exercise-footer,.ex-hero-caption,.syncLine,.eyebrow{display:block;color:var(--muted);font-size:.875rem;margin-top:6px}
+.title-row,.calendar-head,.month-controls,.menu-row,.task-row,.next-unit,.intro-banner,.step,.how-many,.motion-guide,.back-link,.remind label{display:flex;align-items:center}
+.title-row,.calendar-head,.remind label{justify-content:space-between;gap:6px}
+.title-row{margin-bottom:14px}
+.title-row h1{margin:0}
+.info,.mini-icon-button{flex:none;width:44px;display:grid;place-items:center;color:var(--accent);font-size:1.85rem;line-height:1;border-radius:50%}
+.info::before{content:'i';border:2px solid;border-radius:50%;width:19px;height:19px;font:600 16px/19px system-ui}
+.back-link,.syncLine,.month-controls{color:var(--accent)}
+.back-link{gap:6px;margin:-8px 0 10px}
+.back-link span,.menu-row b,.task-row b,.next-unit b{font:400 1.65rem/1 system-ui}
+.syncLine,.release{text-align:center;width:100%}
+.card,.cloud-panel,.next-unit,.intro-banner,.main-content>.menu-row,.goal-card,.warning{background:var(--paper);border-radius:20px;margin-top:14px;padding:17px}
+.next-unit,.menu-row,.task-row{width:100%;gap:12px;text-align:left;letter-spacing:-.01em}
+.next-unit{padding:10px 16px 10px 12px}
+.next-unit img,.intro-banner img{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none}
+.next-unit small{color:var(--accent);font-weight:600;margin:0;font-size:.81rem}
+.next-unit strong{font-size:1.1rem}
+.menu-row b,.task-row b,.next-unit b{color:var(--muted);margin-left:auto;flex:none}
+.menu,.card.task-list{padding:0 16px}
+.menu-row,.task-row{padding:13px 0;min-height:54px}
+.menu-row+.menu-row,.task-row+.task-row{border-top:1px solid var(--line)}
+.menu-row small,.task-row small{margin-top:3px}
+.task-num,.step-num{background:var(--tint);color:var(--accent);border-radius:50%;flex:none;display:grid;place-items:center;font-size:.875rem;font-weight:600;width:2rem;height:2rem}
 
-html,body,button,a,label,input,summary{touch-action:manipulation}
-.bottom-nav{justify-content:space-between}
-.bottom-nav .pager{display:none}
-#navExercises{order:0}
-#navAccount{order:1}
-#nextButton{order:2}
-.task-row{text-align:left;background:white;color:var(--forest);width:100%}
-.task-row b{margin-left:auto;font-size:22px}
-.task-row small{display:block;color:#567268;margin-top:4px;font-weight:400}
-.task-num{flex-shrink:0}
-.syncLine{border:0;background:transparent;color:#365c50;font-size:13px;padding:12px 0}
-#detail{border:0;padding:18px;border-radius:24px;width:min(94vw,540px);max-height:86dvh;background:#fffcf7;color:var(--forest);overscroll-behavior:contain}
-#detail::backdrop{background:#122d29aa}
+/* Monat und Tagesplan */
+.calendar-card{padding:6px 6px 12px}
+.calendar-head{padding-left:10px;flex-wrap:wrap}
+.calendar-head strong{font-size:1.08rem;letter-spacing:-.02em}
+.month-controls{margin-left:auto}
+.month-controls [data-today]{padding:0 6px;font-size:.9rem;font-weight:500}
+.weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}
+.weekdays,.calendar-legend{font-size:.76rem;color:var(--muted);font-weight:500}
+.weekdays{padding:5px 0}
+.cal-day{position:relative;display:grid;place-content:center;justify-items:center;line-height:1.1;min-height:max(44px,2.65rem);isolation:isolate;border-radius:14px;font-variant-numeric:tabular-nums}
+.cal-day.outside{color:var(--muted)}
+.cal-day.today{font-weight:750;color:var(--accent)}
+.cal-day.today:before,.cal-day.selected:before{content:'';position:absolute;inset:1px 0;width:min(100%,2.6rem);margin:auto;border-radius:40px;border:1.5px solid var(--accent);z-index:-1}
+.cal-day.selected{color:var(--paper);font-weight:650}
+.cal-day.selected:before{background:var(--accent)}
+.indicator{font-size:.78rem;height:.78rem;line-height:1;font-weight:750}
+.indicator,.legend-check{color:var(--accent)}
+.selected .indicator{color:inherit}
+.calendar-legend,.legend-chip{display:flex;justify-content:center;align-items:center;gap:6px}
+.calendar-legend{gap:20px;margin-top:8px}
+.legend-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.legend-check{font-style:normal;font-weight:750}
+.day-head+h3{margin:4px 0;font-weight:500;color:var(--muted);font-size:.9rem}
+.done-button,.primary-button,.secondary-button{padding:12px 18px;border-radius:28px;font-weight:600;background:var(--accent);color:var(--paper);width:100%;margin-top:12px}
+.secondary-button,.is-done{background:var(--tint);color:var(--accent)}
+
+/* Navigation */
+.bottom-nav{
+ position:fixed;z-index:5;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:min(calc(100% - 24px),540px);display:grid;grid-template-columns:repeat(3,1fr) 1.23fr;
+ border-radius:44px;padding:5px;background:var(--paper);border:1px solid #ffffff47;
+ box-shadow:0 3px 22px #0002,inset 0 1px 1px #ffffff38;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ @media(prefers-reduced-transparency:no-preference){
+ .bottom-nav{background:var(--glass);-webkit-backdrop-filter:saturate(160%) blur(22px);backdrop-filter:saturate(160%) blur(22px)}
+ }
+}
+.nav-home{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;border-radius:36px;font-size:clamp(10px,.69rem,3vw);font-weight:550;min-height:54px;padding:4px 0}
+.nav-home svg{width:24px;height:24px}
+.nav-home[aria-current=page]{background:var(--fill);color:var(--accent);font-weight:700}
+.nav-home[aria-current=page] svg{stroke-width:2.4}
+@media(min-width:640px){.nav-home{flex-direction:row;gap:6px;font-size:.8rem}}
+
+/* Anleitungen und Dialoge */
 body:has(dialog[open]){overflow:hidden}
-.closeDetail{position:sticky;top:0;float:right;z-index:5;background:white;width:44px;height:44px}
-.remind label{display:flex;align-items:center;gap:8px;margin:12px 0}
-.remind input[type=time]{margin-left:auto;font-size:16px;max-width:45%}
-.remind input[type=checkbox]{width:20px;height:20px}
+dialog{background:var(--canvas);color:var(--ink);padding:20px;border:0;border-radius:28px;width:min(94vw,560px);max-height:88dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0006}
+#infoDialog{width:min(90vw,410px);background:var(--paper)}
+#infoText p{color:inherit;margin-top:14px;line-height:1.5;font-size:1rem}
+.closeDetail{float:right;background:var(--fill);color:var(--ink);margin:-5px -5px 6px 10px}
+#infoTitle{padding-top:5px}
+#detail h1{font-size:1.65rem;margin:10px 0}
+@media(max-width:600px){
+ #detail{width:100%;max-width:none;max-height:94dvh;margin:auto 0 0;border-radius:28px 28px 0 0;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+}
+.badge-row,.backups,.abby-cloud-actions{display:flex;gap:8px;flex-wrap:wrap}
+.chip,.abby-cloud-state{font-size:.82rem;padding:5px 11px;background:var(--tint);color:var(--accent);border-radius:20px}
+.chip.blue{background:var(--fill);color:var(--muted)}
+.ex-hero{padding:0;overflow:hidden}
+.exercise-drawing{display:block;width:100%;max-height:380px;object-fit:contain;background:#fffdf8}
+.ex-hero-caption{padding:6px 15px 14px;font-size:.8rem}
+.motion-guide,.intro-banner,.how-many,.step{gap:12px}
+.motion-guide{padding:12px 16px;color:var(--accent)}
+.motion-arrow{font-size:1.6rem;flex:none}
+.goal-card{background:var(--tint)}
+.goal-label,.warning strong{display:block;font-weight:650;margin-bottom:5px}
+.warning,.orange,.abby-cloud-alert{background:var(--warning);color:var(--amber)}
+.steps{padding:0;list-style:none}
+.step{align-items:flex-start;margin-top:16px}
+.step p,.how-many p{color:inherit;font-size:1rem;margin-top:4px}
+.checklist{padding-left:20px}
+.checklist li{margin-top:9px}
+.intro-banner img{width:30%;height:auto}
 
-.menu{overflow:hidden;margin:18px 0}
-.menu-row,.back-link{display:flex;align-items:center;text-align:left;border:0;color:var(--forest);font-weight:600}
-.menu-row{width:100%;justify-content:space-between;gap:12px;padding:15px 16px;background:var(--paper);border-radius:16px}
-.menu .menu-row{border-radius:0}
-.menu-row+.menu-row{border-top:1px solid var(--line)}
-.menu-row small{display:block;color:#567268;font-weight:400;margin-top:4px}
-.menu-row b,.back-link span{font-size:26px;line-height:1;color:#527667}
-.menu-row:active{background:#e2eee6}
-.back-link{gap:6px;min-height:44px;background:transparent;padding:0 4px;margin:-8px 0 10px;color:#256c52}
-.release{text-align:center;font-size:12px;color:#567268;padding:20px 0}
-.closeDetail{background:transparent;border:0;box-shadow:none;border-radius:0;color:var(--forest);font-size:30px}
-.closeDetail:focus,#main:focus{outline:none}
-.closeDetail:focus-visible{text-decoration:underline;text-underline-offset:4px}
-#historyList .abby-shared-log{max-height:none;overflow:visible}
+/* Konto, Historie und Formulare */
+input,select{background:var(--fill);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:44px;font-size:max(16px,1rem)}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:5px}
+.abby-cloud-form,label,#backupVersions:not(:empty),.abby-shared-panel,details,.abby-shared-log,.abby-shared-invite,.abby-passkey-item{display:block;margin-top:14px}
+.remind label{display:flex;flex-wrap:wrap}
+.remind input[type=time]{width:auto;margin:0 0 0 auto}
+.remind input[type=checkbox]{width:22px;margin:0 10px 0 0}
+.abby-cloud-actions button,.backups button{flex:1 1 135px}
+.abby-shared-log-item,.abby-shared-note,.abby-cloud-alert,.abby-passkey-item,.abby-shared-invite{padding:12px;border-radius:12px;background:var(--fill)}
+.abby-shared-log-item+.abby-shared-log-item{margin-top:6px}
+.abby-shared-log-item small{margin-top:2px}
+.abby-cloud-state{display:inline-block;margin-top:8px}
+[hidden]{display:none}
+@media(prefers-contrast:more){
+ :root{--muted:var(--ink);--line:var(--ink)}
+ .bottom-nav,.card,.next-unit{background:var(--paper);border:1px solid}
+}
 @media(prefers-reduced-motion:no-preference){
- .main-content:has(.back-link) > :first-child + *{animation:enter-page .2s ease-out}
- @keyframes enter-page{from{opacity:.3;transform:translateX(15px)}}
+ .nav-home{transition:background-color .18s,color .18s}
+ dialog[open]{animation:present .2s ease-out}
+ @keyframes present{from{opacity:0;transform:translateY(16px)}}
 }
-
-/* Vier gleichwertige Hauptseiten, mit Platz für die längere Beschriftung. */
-.bottom-nav{display:grid;grid-template-columns:44px repeat(3,1fr) 1.25fr 44px;gap:2px;padding-inline:8px}
-.bottom-nav .nav-home{min-width:0;padding:5px 0;border-radius:14px;min-height:48px;justify-content:center}
-.bottom-nav .nav-home[aria-current="page"]{background:#e2eee6}
-.bottom-nav .nav-arrow{width:44px}
-@media(max-width:440px){
- .bottom-nav{grid-template-columns:repeat(3,1fr) 1.25fr}
- .bottom-nav .nav-arrow{display:none}
+@media(max-width:370px){
+ .app-frame{padding-inline:10px}
+ .calendar-head{padding-left:6px;gap:0}
+ .calendar-head strong{font-size:.94rem}
+ .month-controls [data-today]{padding:0 2px}
+ .bottom-nav{width:calc(100% - 12px);grid-template-columns:repeat(3,1fr) 1.4fr}
 }
-.hero-copy strong{margin-bottom:14px}
-.title-row{display:flex;align-items:flex-start;gap:6px;justify-content:space-between;margin-bottom:13px}
-.title-row .page-title{margin:0;overflow-wrap:anywhere}
-.info{display:grid;place-items:center;flex:0 0 44px;height:44px;border:0;background:transparent;color:#416c59}
-.info::before{content:"i";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1.6px solid currentColor;font:600 14px/1 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
-#infoDialog{width:min(90vw,410px);max-height:80dvh;padding:20px 22px;background:#fffdf8;color:var(--forest);border:0;border-radius:24px;overscroll-behavior:contain}
-#infoDialog::backdrop{background:#122d29aa}
-#infoTitle{margin:6px 0 16px;font-size:21px;overflow-wrap:anywhere}
-#infoText p{font-size:15px;line-height:1.55;color:#42584b}
-#infoText p:last-child{margin-bottom:2px}
-
-#backupVersions:not(:empty){display:grid;gap:10px;margin-top:20px}
-#backupVersions label{font-size:14px;font-weight:600}
-#backupChoice{width:100%;min-width:0;font:inherit;color:var(--forest);background:white;border:1px solid var(--line);border-radius:12px;padding:12px}
-#cloudUpload{white-space:normal;height:auto}

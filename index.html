@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#839f90" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="AbbyTraining" />
@@ -11,28 +12,18 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png" />
   <link rel="apple-touch-icon" href="./assets/icon-192.png" />
-  <link rel="stylesheet" href="./style.css?v=20" />
+  <link rel="stylesheet" href="./style.css?v=21" />
   <title>AbbyTraining · Hinterhand</title>
 </head>
 <body>
   <div class="app-frame">
-    <header class="topbar">
-      <button class="brand" id="homeButton" type="button" aria-label="Zum Trainingskalender">
-        <img class="brand-avatar" src="./assets/abby-portrait.webp" alt="Schwarzer Labrador-Mischling mit weißer Brust" />
-        <span class="brand-copy"><strong>AbbyTraining</strong><small>Sanftes Training mit Abby</small></span>
-      </button>
-      <span class="top-pill" id="topPill" aria-live="polite">v20</span>
-    </header>
     <section id="cloudPanel" class="cloud-panel" aria-label="Anmeldung und Cloud-Synchronisierung"></section>
     <main id="main" class="main-content" tabindex="-1" aria-live="polite"></main>
     <nav class="bottom-nav" aria-label="Seitennavigation">
-      <button type="button" id="prevButton" class="nav-arrow" aria-label="Vorherige Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
       <button type="button" id="navHome" class="nav-home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 2v4M17 2v4M3 9h18"/><path d="m9 15 2 2 4-4"/></svg><span>Kalender</span></button>
       <button type="button" class="nav-home" id="navExercises" data-go="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h1m4 0h11M4 12h1m4 0h11M4 18h1m4 0h11"/></svg>Übungen</button>
       <button class="nav-home" id="navHistory" data-go="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg>Historie</button>
       <button class="nav-home" id="navSettings" data-go="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h4m6 0h8M3 18h8m6 0h4"/><circle cx="10" cy="6" r="3"/><circle cx="14" cy="18" r="3"/></svg>Einstellungen</button>
-      <div class="pager"><div id="pageDots" class="page-dots" aria-hidden="true"></div><span id="pageLabel">Kalender</span></div>
-      <button type="button" id="nextButton" class="nav-arrow primary" aria-label="Nächste Seite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
     </nav>
   </div>
   <dialog id="infoDialog" aria-labelledby="infoTitle">
@@ -41,11 +32,11 @@
   </dialog>
   <dialog id="detail" aria-label="Übungsanleitung"></dialog>
   <input type="file" id="importInput" accept="application/json,.json" hidden />
-  <script src="./supabase-config.js?v=20" defer></script>
-  <script src="./app.js?v=20" defer></script>
+  <script src="./supabase-config.js?v=21" defer></script>
+  <script src="./app.js?v=21" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.105.0" defer></script>
-  <script src="./cloud.js?v=20" defer></script>
-  <script src="./reminders.js?v=20" defer></script>
-  <script src="./shared.js?v=20" defer></script>
+  <script src="./cloud.js?v=21" defer></script>
+  <script src="./reminders.js?v=21" defer></script>
+  <script src="./shared.js?v=21" defer></script>
 </body>
 </html>

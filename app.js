@@ -77,7 +77,7 @@ window.addEventListener("pageshow",watchDate);
 watchDate();
 const detail=document.getElementById("detail");
 function exerciseList(){
- return '<p class="eyebrow">Abbys Training</p><h1 class="page-title">Übungen</h1><p class="subline">Tippe auf eine Übung für Anleitung und Dosierung.</p>'+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b>›</b></button>`).join("")+'</div>';
+ return '<h1>Übungen</h1>'+menu(1)+'<div class="card task-list">'+EXERCISES.map(e=>`<button class="task-row" data-exercise="${e.id}"><span class="task-num">${e.id}</span><span>${esc(e.title)}<small>${esc(e.level)} · ${esc(e.equipment)}</small></span><b aria-hidden="true">›</b></button>`).join("")+'</div>';
 }
 const main=document.getElementById("main");
 function illustration(ex){return '<img class="exercise-drawing" src="./assets/uebung-'+String(ex.id).padStart(2,'0')+'.webp'+(ex.id===12?'?v=18':'')+'" alt="Abbys Trainingsbild zur Übung '+ex.id+': '+esc(ex.title)+'" loading="lazy">';}
@@ -89,13 +89,14 @@ function renderCalendar(){
  for(let i=0;i<Math.ceil((blanks+dim)/7)*7;i++){
    const d=new Date(part[0],part[1]-1,1-blanks+i,12),date=iso(d),session=sessionFor(date);
    const cl="cal-day"+(d.getMonth()!==part[1]-1?" outside":"")+(session?" planned":"")+(state.done[date]?" done":"")+(date===state.selected?" selected":"")+(date===TODAY?" today":"");
-   grid+='<button type="button" data-date="'+date+'" class="'+cl+'" aria-label="'+esc(fmt(date))+', '+(session?"Training":"frei")+'" aria-pressed="'+(date===state.selected)+'"><span>'+d.getDate()+'</span><span class="indicator">'+(state.done[date]?"✓":session?"•":" ")+'</span></button>';
+   grid+='<button type="button" data-date="'+date+'" class="'+cl+'" aria-label="'+esc(fmt(date))+', '+(state.done[date]?"Training erledigt":session?"Training geplant":"Ruhetag")+'" aria-pressed="'+(date===state.selected)+'"><span>'+d.getDate()+'</span><span class="indicator" aria-hidden="true">'+(state.done[date]?"✓":session?"•":" ")+'</span></button>';
  }
- return '<div class="eyebrow">AbbyTraining</div>'+pageHeading(0,"Abbys Trainingsplan")+
- '<div class="hero-card"><div class="hero-copy"><strong>'+esc(fmt(next))+'</strong><button class="secondary-button" data-unit="'+next+'">Nächste Einheit →</button></div><img class="hero-dog" src="./assets/abby-portrait.webp" alt="Abby"></div>'+
- '<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+
- '<div class="section-row"><h2>Trainingskalender</h2></div><div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
- dayCard(true)+'<footer class="release">AbbyTraining · Version 20 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+ return pageHeading(0)+
+ '<button class="next-unit" data-unit="'+next+'"><img src="./assets/abby-portrait.webp" alt="Abby"><span><small>Nächste Einheit</small><strong>'+(next===TODAY?"Heute":next===plus(TODAY,1)?"Morgen":esc(fmt(next)))+'</strong></span><b aria-hidden="true">›</b></button>'+
+ '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
+ dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>';
+}
+function release(){return '<footer class="release">AbbyTraining · Version 21 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
@@ -104,8 +105,8 @@ function dayCard(showDate){
  if(state.done[state.selected]&&!picked)picked={ids:[]};
  let card=!showDate?'':'<div class="day-head"><strong>'+esc(fmt(state.selected))+'</strong></div>';
  if(picked){
-  card+='<h3>'+(state.done[state.selected]?"Training erledigt ✓":"Für diesen Tag geplant")+'</h3><div class="task-list">'+picked.ids.map(n=>'<button class="task-row" type="button" data-exercise="'+n+'"><span class="task-num">'+n+'</span>'+esc(EXERCISES[n-1].title)+' ›</button>').join("")+'</div><button class="done-button '+(state.done[state.selected]?"is-done":"")+'" type="button" data-toggle="'+state.selected+'">'+(state.done[state.selected]?"✓ Erledigt · wieder öffnen":"✓ Training erledigt")+'</button>';
- }else{card+='<h3>Ruhetag 🌿</h3>';}
+  card+='<h3>'+(state.done[state.selected]?"Training erledigt ✓":"Für diesen Tag geplant")+'</h3><div class="task-list">'+picked.ids.map(n=>'<button class="task-row" type="button" data-exercise="'+n+'"><span class="task-num">'+n+'</span><span>'+esc(EXERCISES[n-1].title)+'</span><b aria-hidden="true">›</b></button>').join("")+'</div><button class="done-button '+(state.done[state.selected]?"is-done":"")+'" type="button" data-toggle="'+state.selected+'">'+(state.done[state.selected]?"✓ Erledigt · wieder öffnen":"✓ Training erledigt")+'</button>';
+ }else{card+='<h3>Ruhetag</h3>';}
  card+=window.abbyCloud?.history(state.selected)||"";
  return '<div class="card day-card">'+card+'</div>';
 }
@@ -228,7 +229,7 @@ function content(p){
  case 1:return renderIntro();
  case 2:return exerciseList();
  case 4:return heading+'<section id="historyList" class="card info-card"></section>';
- case 5:return heading+'<div class="card menu">'+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>';
+ case 5:return heading+'<div class="card menu">'+menu(7,signed?"Mit Cloud verbunden":"Anmeldung")+menu(6)+menu(8)+menu(9)+'</div>'+release();
  case 6:return heading+(window.reminderForm?.()||"");
  case 8:return heading+(!signed?menu(7,"Zum Teilen anmelden"):"")+
    '<div class="card start-card"><label for="startDate">Startdatum des Trainings</label><input id="startDate" type="date" value="'+state.start+'"></div>';
@@ -279,19 +280,12 @@ function render(){
  if(!panel.hidden){main.appendChild(panel);window.abbyCloud?.show()}
  if(p===4)window.abbyShared?.render();
  if(p===9)cloudBackup();
- let tab=p;
+ let tab=p===10&&parent===4?4:p;
  while(pages[tab][1]!==undefined)tab=pages[tab][1];
- document.getElementById("topPill").textContent=pages[tab][0];
- document.getElementById("pageLabel").textContent=pages[p][0];
- document.getElementById("prevButton").disabled=p===0;
- document.getElementById("nextButton").disabled=parent!==undefined||p===5;
  ["navHome","navExercises","navHistory","navSettings"].forEach((id,i)=>document.getElementById(id).setAttribute("aria-current",tab===tabs[i]?"page":"false"));
 }
-document.getElementById("homeButton").addEventListener("click",()=>go(0));
 document.getElementById("navHome").addEventListener("click",()=>go(0));
 
-document.getElementById("prevButton").addEventListener("click",()=>step(-1));
-document.getElementById("nextButton").addEventListener("click",()=>step(1));
 document.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.dataset.info!==undefined){openInfo(+b.dataset.info);return}
@@ -300,9 +294,16 @@ document.addEventListener("click",e=>{
  if(b.dataset.exercise){detail.dataset.id=b.dataset.exercise;
  detail.innerHTML='<button class="mini-icon-button closeDetail" aria-label="Schließen" data-close="1">×</button>'+renderExercise(+b.dataset.exercise);
  window.abbyShared?.onRender();detail.showModal();detail.scrollTop=0;return}
- if(b.dataset.month){state.month=monthBy(state.month,+b.dataset.month);render();return}
+ if(b.hasAttribute("data-today")||b.dataset.month||b.dataset.date){
+   if(b.dataset.month)state.month=monthBy(state.month,+b.dataset.month);
+   else selectDate(b.dataset.date||TODAY);
+   render();
+   const target=b.dataset.month?'[data-month="'+b.dataset.month+'"]':'.cal-day.selected';
+   main.querySelector(target)?.focus({preventScroll:true});
+   return;
+ }
  if(b.dataset.unit||b.dataset.day){selectDate(b.dataset.unit||b.dataset.day);go(10);return}
- if(b.dataset.date){selectDate(b.dataset.date);render();return}
+
  if(b.dataset.toggle){const v=b.dataset.toggle;if(!sessionFor(v)&&!state.done[v])return;if(v>TODAY){alert("Diese Einheit liegt noch in der Zukunft.");return}state.done[v]=!state.done[v];save();render();return}
  if(["saveCloud","downloadCloud"].includes(b.id)){cloudBackup(b.id);return}
  if(b.id==="exportButton"){
@@ -338,9 +339,9 @@ document.getElementById("importInput").addEventListener("change",async e=>{
 let touch=null;
 main.addEventListener("touchstart",e=>{if(e.touches.length!==1){touch=null;return}touch={x:e.touches[0].clientX,y:e.touches[0].clientY}},{passive:true});
 main.addEventListener("touchend",e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
-document.addEventListener("keydown",e=>{if(infoDialog.open||detail.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
+document.addEventListener("keydown",e=>{if(infoDialog.open||detail.open||["INPUT","TEXTAREA"].includes(document.activeElement?.tagName))return;if(e.target.closest("select,.cal-day"))return;if(e.key==="ArrowRight")step(1);if(e.key==="ArrowLeft")step(-1)});
 focusPlan();
-document.addEventListener("dblclick",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
+
 
 render();
 if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
