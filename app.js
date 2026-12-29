@@ -203,9 +203,20 @@ const bannerImages=[
  ["motiv-5","Abby beobachtet einen Schmetterling"],
  ["motiv-6","Abby läuft durch einen herbstlichen Apfelgarten"],
  ["motiv-7","Abby im verschneiten Winterwald"],
- ["motiv-8","Abby auf einer Picknickdecke im Abendlicht"]
+ ["motiv-8","Abby auf einer Picknickdecke im Abendlicht"],
+ ["motiv-9","Abby sitzt vor einem Bergsee mit Wasserfall"],
+ ["motiv-10","Abby ruht auf der Rückbank im Auto"],
+ ["motiv-11","Abby schläft im Sand vor den Dünen"],
+ ["motiv-12","Abby am Meer bei Sonnenuntergang"],
+ ["motiv-13","Abby genießt mit geschlossenen Augen die Sonne am Strand"],
+ ["motiv-14","Abby sitzt mit grünem Geschirr im Auto"],
+ ["motiv-15","Abby kuschelt sich in eine weiße Bettdecke"],
+ ["motiv-16","Abby liegt zwischen violetten Wiesenblumen"],
+ ["motiv-17","Abby steht im flachen Fluss"],
+ ["motiv-18","Abby feiert mit Partyhut und bunten Luftballons"],
+ ["motiv-19","Abby liegt mit gelbem Halstuch im trockenen Gras"]
 ];
-const galleries=[0,1].map(current=>({current,remaining:bannerImages.map((_,i)=>i).filter(i=>i!==current)}));
+const galleries=[10,19].map(current=>({current,remaining:bannerImages.map((_,i)=>i).filter(i=>i!==current)}));
 function nextBanner(gallery){
  const {remaining,current}=gallery;
  if(!remaining.length){
@@ -269,7 +280,7 @@ function renderCalendar(){
  '<div class="card calendar-card"><div class="calendar-head"><strong>'+esc(new Intl.DateTimeFormat("de-DE",{month:"long",year:"numeric"}).format(first))+'</strong><div class="month-controls"><button data-today>Heute</button><button class="mini-icon-button" type="button" data-month="-1" aria-label="Monat zurück">‹</button><button class="mini-icon-button" type="button" data-month="1" aria-label="Monat vor">›</button></div></div><div class="weekdays"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div><div class="calendar-grid">'+grid+'</div><div class="calendar-legend"><span class="legend-chip"><i class="legend-dot"></i>Geplant</span><span class="legend-chip"><i class="legend-check">✓</i>Erledigt</span></div></div>'+
  dayCard(true)+'<button class="syncLine" data-go="7" id="syncLine">'+esc(window.abbyCloud?.status()||"Konto & Synchronisierung")+'</button>'+release();
 }
-function release(){return '<footer class="release">AbbyTraining · Version 30 · <time datetime="2026-12-29">29.12.2026</time></footer>';
+function release(){return '<footer class="release">AbbyTraining · Version 31 · <time datetime="2026-12-29">29.12.2026</time></footer>';
 }
 function dayCard(showDate){
  let picked=sessionFor(state.selected);
